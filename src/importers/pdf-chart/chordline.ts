@@ -7,7 +7,7 @@
  */
 import type { ChordLineItem } from "../../model/chart.js";
 import type { ChordName } from "../../model/voicing.js";
-import { RULES } from "../../rules/index.js";
+import { INSTRUMENTS, RULES } from "../../rules/index.js";
 import type { Glyph } from "./extract.js";
 import { colorName, textOf } from "./style.js";
 
@@ -183,14 +183,14 @@ export function parseChordRow(glyphsIn: Glyph[], baseline: number, mainSize: num
           op = S.instrumentOps[sign] as typeof op;
           const names = rest.split(S.instrumentJoin).map((n) => n.trim()).filter(Boolean);
           for (const n of names) {
-            if (!S.instruments.includes(n)) flag(`instrument "${n}" is not in the rules' instrument list`);
+            if (!INSTRUMENTS.includes(n)) flag(`instrument "${n}" is not in the Music Legend's instrument list`);
             toks.push({ item: { t: "instrument", op: op!, text: n }, x0: g.x0, x1: end.x1 });
           }
         } else if ((S.directions as string[]).includes(part)) {
           toks.push({ item: { t: "direction", text: part as Extract<ChordLineItem, { t: "direction" }>["text"] }, x0: g.x0, x1: end.x1 });
         } else if (new RegExp(S.times).test(part)) {
           toks.push({ item: { t: "times", text: part }, x0: g.x0, x1: end.x1 });
-        } else if (op && S.instruments.includes(part)) {
+        } else if (op && INSTRUMENTS.includes(part)) {
           toks.push({ item: { t: "instrument", op, text: part }, x0: g.x0, x1: end.x1 });
         } else unknown = true;
       }
@@ -212,6 +212,8 @@ export function parseChordRow(glyphsIn: Glyph[], baseline: number, mainSize: num
     }
     if (g.ch === S.endingClose) { toks.push({ item: { t: "endingClose" }, x0: g.x0, x1: g.x1 }); i++; continue; }
     if (g.ch === S.arrowDown) { toks.push({ item: { t: "arrowDown" }, x0: g.x0, x1: g.x1 }); i++; continue; }
+    if (g.ch === S.arrowUp) { toks.push({ item: { t: "arrowUp" }, x0: g.x0, x1: g.x1 }); i++; continue; }
+    if (g.ch === S.fermata) { toks.push({ item: { t: "fermata" }, x0: g.x0, x1: g.x1 }); i++; continue; }
 
     // Stacked meter: two red digits at the same x.
     if (/\d/.test(g.ch) && color === "red" && next && /\d/.test(next.ch) && Math.abs(next.x0 - g.x0) < 2 && Math.abs(next.y - g.y) > 3) {
@@ -220,7 +222,7 @@ export function parseChordRow(glyphsIn: Glyph[], baseline: number, mainSize: num
       i += 2; continue;
     }
 
-    // Red words: dstrn, Vamp, 1/2T.
+    // Red words: dstrn, Vamp, 1/2T, 2T (rules symbols.directions).
     if (color === "red") {
       let j = i; const run: Glyph[] = [];
       while (j < gs.length && colorName(gs[j]!.color) === "red" && (run.length === 0 || gs[j]!.x0 - run[run.length - 1]!.x1 < gs[j]!.size * 0.4)) run.push(gs[j++]!);

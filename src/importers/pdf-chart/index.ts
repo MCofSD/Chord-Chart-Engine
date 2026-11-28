@@ -57,6 +57,38 @@ export function importChartPdf(bytes: Uint8Array, opts: ImportOptions = {}): Imp
   return { chart: { meta, sections }, review, assets };
 }
 
+/**
+ * The right-hand header block, e.g. "(Key of Eb [Bb Mixolydian], Capo on 1,
+ * Swing, BPM=125)" or "(Key of D, Drop D Tuning, BPM=72)" (rules
+ * render.header.info). It is the last parenthesis that starts with one of
+ * the info fields; a part that matches no field is kept for review.
+ */
+export function readInfo(text: string, meta: ChartMeta, review: ReviewItem[]): void {
+  const start = text.search(/\((?=Key of|BPM\s*=|Capo on)(?![\s\S]*\((?:Key of|BPM\s*=|Capo on))/i);
+  if (start < 0) { review.push({ where: "header", message: "key not found" }); return; }
+  const body = text.slice(start + 1).replace(/\)\s*$/, "");
+  // Split at commas outside brackets ("Key of Eb [Bb Mixolydian], Capo on 1").
+  const parts: string[] = [];
+  let depth = 0, cur = "";
+  for (const ch of body) {
+    if (ch === "[" || ch === "(") depth++;
+    else if ((ch === "]" || ch === ")") && depth > 0) depth--;
+    if (ch === "," && depth === 0) { parts.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  let m: RegExpExecArray | null;
+  for (const part of parts) {
+    if ((m = /^Key of\s+(\S+?)(?:\s*[[(]\s*(.+?)\s*[\])])?$/i.exec(part))) { meta.key = m[1]!; if (m[2]) meta.mode = m[2]; }
+    else if ((m = /^BPM\s*=\s*(\d*)$/i.exec(part))) { if (m[1]) meta.bpm = Number(m[1]); }
+    else if ((m = /^Capo on\s+(\d+)$/i.exec(part))) meta.capo = Number(m[1]);
+    else if (/Tuning$/i.test(part)) meta.tuning = part;
+    else if ((m = /^(\d+)\s*\/\s*(\d+)$/.exec(part))) meta.meter = { top: Number(m[1]), bottom: Number(m[2]) };
+    else if (/^(Swing|Shuffle|Straight)$/i.test(part)) meta.feel = part;
+    else review.push({ where: "header", message: `"${part}" in the header block is not a known field; check` });
+  }
+  if (!meta.key) review.push({ where: "header", message: "no key in the header block" });
+}
+
 function readHeader(pages: PdfPage[], fileName: string | undefined, review: ReviewItem[]): ChartMeta {
   const p0 = pages[0];
   const limit = p0?.rules[0] ?? I.headerMaxY;
@@ -65,9 +97,7 @@ function readHeader(pages: PdfPage[], fileName: string | undefined, review: Revi
   const meta: ChartMeta = { title: "", artist: "", key: "" };
   const date = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(text);
   if (date) meta.date = `${date[3]}-${date[1]!.padStart(2, "0")}-${date[2]!.padStart(2, "0")}`;
-  const key = /\(Key of ([^,)]+)(?:,\s*BPM\s*=\s*(\d+))?\)/i.exec(text);
-  if (key) { meta.key = key[1]!.trim(); if (key[2]) meta.bpm = Number(key[2]); }
-  else review.push({ where: "header", message: "key not found" });
+  readInfo(text, meta, review);
   const byline = /\(([^()]+?),\s*(\d{4})\)/.exec(text);
   const fromName = fileName && /^(.*?) - (.*?) \((\d{4})\)/.exec(fileName.replace(/\.pdf$/i, ""));
   if (fromName) { meta.title = fromName[1]!; meta.artist = fromName[2]!; meta.year = Number(fromName[3]); }

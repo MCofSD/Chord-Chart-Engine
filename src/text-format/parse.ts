@@ -4,7 +4,7 @@
  * problem with a line number, and the rest of the chart still comes through.
  */
 import { beatOffset, type Anchor, type Block, type Chart, type ChartMeta, type LineBlock, type LyricPiece, type LyricStyle, type NoteBlock, type RhythmMark, type Section, type SectionType } from "../model/chart.js";
-import { sectionTypeOf } from "../rules/index.js";
+import { INSTRUMENTS, RULES, sectionTypeOf } from "../rules/index.js";
 import { isStrong, parseGroup, splitGroups, type ParsedGroup } from "./tokens.js";
 
 export interface Problem {
@@ -38,6 +38,7 @@ export const SECTION_TYPES: readonly SectionType[] = ["intro", "verse", "prechor
 /** Header keys as typed (lowercase) -> meta field. */
 export const HEADER_KEYS: Record<string, keyof ChartMeta> = {
   title: "title", artist: "artist", year: "year", key: "key", "original key": "originalKey",
+  mode: "mode", capo: "capo", feel: "feel",
   bpm: "bpm", meter: "meter", tuning: "tuning", language: "language", syllables: "syllables", date: "date",
 };
 
@@ -169,6 +170,12 @@ function buildLine(chord: { line: string; no: number } | undefined, lyric: { lin
     const r = readChordLine(chord.line);
     for (const b of r.bad) problem(chord.no, `column ${b.col + 1}: ${b.error}`);
     for (const g of r.groups) {
+      for (const it of g.parsed.items) {
+        if (it.t !== "instrument") continue;
+        for (const name of it.text.split(RULES.symbols.instrumentJoin).map((n) => n.trim())) {
+          if (name && !INSTRUMENTS.includes(name)) problem(chord.no, `column ${g.col + 1}: "${name}" is not an instrument in the Music Legend`);
+        }
+      }
       const a: Anchor = { at: 0, items: g.parsed.items };
       if (g.parsed.place) a.place = g.parsed.place;
       if (g.parsed.alignRight) { a.alignRight = true; right.push(a); continue; }
@@ -288,7 +295,7 @@ export function parseChartText(src: string): ParseResult {
       const key = HEADER_KEYS[header[1]!.toLowerCase()]!, value = header[2]!.trim();
       // An empty field (as in a new chart's header) is not filled in yet: leave it unset.
       if (value === "") { i++; continue; }
-      if (key === "year" || key === "bpm") {
+      if (key === "year" || key === "bpm" || key === "capo") {
         const v = Number(value);
         if (!Number.isFinite(v) || value === "") problem(no, `${header[1]} needs a number`);
         else meta[key] = v;

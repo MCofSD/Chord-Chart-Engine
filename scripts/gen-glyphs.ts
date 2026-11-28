@@ -19,6 +19,7 @@ const SOURCES: [name: string, file: string, cp: number, note: string][] = [
   ["SHARP", MUSIC, 0x266f, "♯"],
   ["CIRCLED_PLUS", MATH, 0x2295, "⊕ (Legend: only)"],
   ["CIRCLED_TIMES", MATH, 0x2297, "⊗ (Legend: except)"],
+  ["FERMATA", MUSIC, 0x1d110, "𝄐 (Legend: fermata, hold or pause)"],
 ];
 // ❶-❿: the blue circled riff-reference numbers (Wingdings in the originals).
 for (let n = 1; n <= 10; n++) SOURCES.push([`NEG_CIRCLED_${n}`, CARLITO, 0x2775 + n, String.fromCodePoint(0x2775 + n)]);

@@ -45,8 +45,14 @@ export interface ChartMeta {
   title: string;
   artist: string;
   year?: number;
-  /** Key as printed, e.g. "G", "Em", "F#", "Eb". */
+  /** Key as printed, e.g. "G", "Em", "F#", "Eb". Empty: no key printed (e.g. the "No Key" sample). */
   key: string;
+  /** Mode printed in brackets after the key, e.g. "Bb Mixolydian" in "Key of Eb [Bb Mixolydian]". */
+  mode?: string;
+  /** Guitar capo fret, printed "Capo on 1". */
+  capo?: number;
+  /** Feel printed in the header, e.g. "Swing". */
+  feel?: string;
   bpm?: number;
   /** ISO date printed top left (last-saved vs revision date is open question §10.5). */
   date?: string;
@@ -56,7 +62,7 @@ export interface ChartMeta {
   language?: string;
   /** The song's original key, when the chart is transposed. The cover prints "Original" unless this differs from `key`. */
   originalKey?: string;
-  /** Tuning label for the cover, e.g. "Eb Standard Tuning". */
+  /** Tuning label for the cover and the chart header, e.g. "Eb Standard Tuning", "Drop D Tuning". */
   tuning?: string;
   /**
    * How this song splits words into sung syllables where it differs from the
@@ -150,6 +156,11 @@ export interface Anchor {
   alignRight?: boolean;
 }
 
+/** Direction words of the Legend (rules symbols.directions). */
+export type Direction =
+  | "simile" | "ritard" | "NC" | "dstrn" | "Vamp" | "1/2T"
+  | "2T" | "a tempo" | "accel" | "freely" | "cresc" | "oct" | "rasg";
+
 export type ChordLineItem =
   | { t: "bar" }
   /** The "-" of "| -" (display-only; meaning not in the Legend). */
@@ -172,7 +183,9 @@ export type ChordLineItem =
    */
   | { t: "text"; text: string; paren?: boolean }
   | { t: "stop"; kind: "abrupt" | "hold"; beats?: string; beatsFirst?: boolean }
-  | { t: "direction"; text: "simile" | "ritard" | "NC" | "dstrn" | "Vamp" | "1/2T" }
+  /** Legend words (rules symbols.directions); 2T to rasg added from the full Legend (2026-11-27). */
+  | { t: "direction"; text: Direction }
+  /** "(2x)": play this many times (Legend "#x"). */
   | { t: "times"; text: string }
   /**
    * Circled riff reference, printed number `n`. `riff` says which repeated
@@ -181,7 +194,12 @@ export type ChordLineItem =
    */
   | { t: "ref"; n: number; riff?: number }
   | { t: "meter"; top: number; bottom: number }
+  /** Legend: an octave lower. */
   | { t: "arrowDown" }
+  /** Legend: an octave higher. */
+  | { t: "arrowUp" }
+  /** Legend: fermata, hold or pause. */
+  | { t: "fermata" }
   /** "{" plus the repeat number, e.g. "{2." */
   | { t: "endingOpen"; n: string }
   | { t: "endingClose" };

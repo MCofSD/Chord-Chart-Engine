@@ -5,7 +5,7 @@
  * always produces the same SVG, with no DOM or browser (CLAUDE.md §6.5, §7).
  * Headless Chromium can print the pages to PDF later.
  */
-import { beatOffset, resolveRepeats, type Block, type Chart, type Meter, type NotationBlock, type NoteBlock, type SectionRef, type SnippetBlock } from "../model/chart.js";
+import { beatOffset, resolveRepeats, type Block, type Chart, type ChartMeta, type Meter, type NotationBlock, type NoteBlock, type SectionRef, type SnippetBlock } from "../model/chart.js";
 import { notationAxis, type NotationRender } from "../notation/axis.js";
 import { groupRuns, itemRuns } from "./items.js";
 import { fitLine, type LaidLine } from "./line.js";
@@ -257,6 +257,31 @@ function blockSvg(b: LaidBlock, top: number, colors: RepeatColors, V: Vertical):
   return out;
 }
 
+/**
+ * The right-hand header block without its parentheses, e.g. "Key of Eb [Bb
+ * Mixolydian], Capo on 1, Swing, BPM=125". Fields, order and wording come
+ * from rules render.header.info; unset fields are left out, and the meter
+ * only prints when it is not the default (Lyric Format guide: "if not 4/4").
+ */
+export function headerInfo(m: ChartMeta): string {
+  const I = P.header.info;
+  const f = I.formats as Record<string, string>;
+  const put = (field: string, value: string | number) => f[field]!.replace("{value}", String(value));
+  const parts: string[] = [];
+  for (const field of I.order) {
+    if (field === "key") {
+      if (m.key) parts.push(put("key", m.key) + (m.mode ? put("mode", m.mode) : ""));
+    } else if (field === "meter") {
+      const d = DEFAULT_METER;
+      if (m.meter && (m.meter.top !== d.top || m.meter.bottom !== d.bottom)) parts.push(put("meter", `${m.meter.top}/${m.meter.bottom}`));
+    } else {
+      const v = (m as unknown as Record<string, string | number | undefined>)[field];
+      if (v !== undefined && v !== "") parts.push(put(field, v));
+    }
+  }
+  return parts.join(", ");
+}
+
 function headerSvg(chart: Chart): string {
   const H = P.header;
   const m = chart.meta;
@@ -271,7 +296,8 @@ function headerSvg(chart: Chart): string {
     { kind: "text", text: artist, size: H.artistSize, face: "calibri", fill: P.colors.ink },
   ];
   svg += runsToSvg(title, H.titleCenter - runsWidth(title) / 2, H.baseline).svg;
-  const keyText = `(Key of ${m.key}${m.bpm ? `, BPM=${m.bpm}` : ""})`;
+  const info = headerInfo(m);
+  const keyText = info ? `(${info})` : "";
   svg += runsToSvg([{ kind: "text", text: keyText, size: H.keySize, face: "calibri", fill: P.colors.ink }], H.right - textWidth(keyText, H.keySize, "calibri"), H.baseline).svg;
   return svg;
 }

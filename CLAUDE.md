@@ -60,6 +60,8 @@ samples/
   legend/     Music Legend (image from the 24K Magic cover; the PDF version has unreadable fonts)
 ```
 
+Added 2026-11-27 (all flat in `samples/`): **Music Legend.pdf** (the full Legend, readable), **Lyric Format.pdf** (house style guide, rev. 6/2/2020) and **Lyric Sheet Checklist.pdf** (5/26/2020); themed chart .docx files with lyrics (Chord spacing x3, Repeats / x time around, Swing + Triplets + Time Signature + Capo, Sample No Key, Mad World) and the filled Mad World cover. Where the guide and the recent charts differ, the owner decides item by item (OPEN-QUESTIONS D1); until then the recent charts win. What each document says is in NOTES.md.
+
 The sample charts contain copyrighted lyrics. **The repo is public** (owner, 2026-11-09): Song Charts (.pdf, chart .docx) and any fixture with lyrics are **local-only**, listed in `.gitignore`, and must never be committed. Code and tests that need them must skip cleanly when they are missing. Do not copy lyrics into tests, docs, or commit messages. The Corel SVGs and the cover templates contain no lyrics and stay in the repo.
 
 ## 4. Source-file facts (what the existing files really are)
@@ -123,6 +125,8 @@ Symbols (confirmed by the Legend):
 | `: :` (red) | Repeat passage between the two colons |
 | `dstrn` (red) | Distortion |
 | `Vamp` (red) | Play the passage as many times as needed |
+
+**Update 2026-11-27:** the full Legend (`samples/Music Legend.pdf`) now defines most of the marks below, plus 37 instrument abbreviations (rules `legend.instruments`), 2T, a tempo, accel, freely, nth time, fermata, octave arrows, cresc, oct and rasg. The registry holds them all; what is still open is in OPEN-QUESTIONS (Q3, Q20, Q21). The list below is kept as history.
 
 Used in charts but **not defined in the Legend** (confirm with the owner before encoding): `|` bar line and `| -` (repeat of same chord for another bar); `(+Bnd)`, `(-Drm)` add/remove an instrument; `(NC)`; `(simile)`; `(ritard)`; the down-arrow mark; parentheses for ad-libs; inline meter changes (stacked red numbers); instrument abbreviations (Bnd, Drm, Gtr, RGtr, LGtr, Bss, Snr, Pno, Org, Hrn, Prcn, KD, XStk, Synth, E. Piano).
 

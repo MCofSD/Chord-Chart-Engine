@@ -2,7 +2,32 @@
 
 Everything waiting on an answer, a file, or a check, in one place. Each item says what the program does until you decide. Background is in [NOTES.md](NOTES.md) and [CLAUDE.md](CLAUDE.md). When an item is settled, it moves to NOTES.md (or CLAUDE.md for project decisions) and comes off this list.
 
-Last updated: 2026-11-10.
+Last updated: 2026-11-27.
+
+## Decisions on the house style (owner: decide item by item)
+
+**D1. Lyric Format guide (2020) vs. the recent charts.** The style documents in `samples/` (see [NOTES.md](NOTES.md#house-style-documents-owner-2026-11-27)) differ from the recent charts that the app copies today. Pick a side for each row. *Now: the recent charts' look, unchanged.*
+
+| Item | Lyric Format / Checklist (2020) | Recent charts (what the app draws) |
+|---|---|---|
+| Page margins | 0.25" all sides | 0" top and bottom, 0.1" sides |
+| Lyric and chord size | 16 pt (Format); 20 pt (Checklist) | 16 pt (the "Sample No Key" chart: 20 pt) |
+| Chord flat/sharp | 16 pt | 12 pt |
+| Slash bass and its flat/sharp | 18 / 14 pt | 14 / 11 pt |
+| Section caption | 14 pt | 9 pt |
+| "Repeat" word | 16 pt | 12 pt |
+| Notes in parentheses | 16 pt, red | 12 pt, red |
+| Backup-only lyrics | bracketed italic, 16 pt | parenthesized italic, 12 to 14 pt |
+| Music start (hanging indent) | 1" | 0.5" from the margin (0.6" from the edge) |
+| Default tab stop | 0.2" (also set in every sample .docx) | 0.5" grid for untimed chords past the lyric (owner, 2026-11-08) |
+| Header | Arial; title bold, centered; artist and year 16 pt; info block 16 pt; date 10 pt | Calibri; title 18 pt bold, artist 14 pt, info 12 pt, date 10 pt |
+| Key in the header | only if different from the original radio version | always printed |
+| Alternate fonts | Arial Narrow, Georgia Pro | Arial Narrow |
+| Fitting to 2 pages | paragraph spacing to 0, then font size down to 16 pt, then line spacing | rhythm spacing flexes, then 82% narrowing, then wrapping; fonts never shrink |
+| End bars | Intro and Break captions get end bars; Verse, Chorus, Refrain don't | not drawn (rule recorded: `sections.endBarTypes`) |
+| "Use chords of" a section | section name bold, no color | not drawn yet (rule recorded: `sections.sameChordsRefStyle`) |
+
+The Checklist sizes (chord 20, bass 18, flat/sharp 16) and the recent charts (16, 14, 12) keep about the same ratio, so the recent charts look like the same system at 80%.
 
 ## Known bugs
 
@@ -12,9 +37,11 @@ Last updated: 2026-11-10.
 
 **W1. A Cubase export.** One riff from a Cubase project, exported as MusicXML and as MIDI, into `local/`. It shows whether Cubase keeps tab strings and frets. Native notation phases 2 to 4 (MIDI in, pictures in, importer) wait on it.
 
-**W2. The filled covers and the Legend image.** 24K Magic cover, Mad World cover, the Legend image, and the 4, 5 and 7 column templates, into `samples/`. The cover look was measured from the empty templates only; these are needed for the checks in V9 to V14.
+**W2. The filled covers.** The Mad World filled cover and the full Music Legend arrived 2026-11-27. Still missing: the 24K Magic cover and the 4, 5 and 7 column templates. The cover look was measured from the empty templates only; the Mad World cover is next for the checks in V9 to V14.
 
 **W3. Purge the old commit on GitHub.** Ask GitHub Support to remove commit `43c9b8e` (it held sample charts with lyrics before the history was cleaned). Only you can request it.
+
+**W4. The Mad World chart is in public history.** `samples/Mad World - Gary Jules (2001).docx` (with lyrics) was committed in `9f1cfeb` and is now untracked and ignored. Removing it from GitHub's history needs a history rewrite and a GitHub Support request, like W3. Only you can decide and request it.
 
 ## Questions for you
 
@@ -24,7 +51,15 @@ Last updated: 2026-11-10.
 
 **Q2. More than 76 diagrams.** What happens past 56 on page 1 plus 20 on page 2? *Now: the extra diagrams are left off, with a warning.* (§10.3)
 
-**Q3. Marks not in the Legend.** What do these mean: `|` and `| -`, `(+Bnd)` / `(-Drm)`, `(NC)`, `(simile)`, `(ritard)`, the down arrow, parentheses around lyrics, stacked meter numbers, instrument abbreviations? *Now: drawn as in today's charts, with no meaning attached.* (§10.4)
+**Q3. Marks not in the Legend.** Mostly answered 2026-11-27 by the full Music Legend and the Lyric Format guide (now in the registry). Still open: parentheses around lyrics. Are they ad-libs, or backup-only vocals (the guide says "bracketed italic if backup singer only")? *Now: drawn as in today's charts.* (§10.4)
+
+**Q19. Number charts.** The "Sample No Key" chart writes chords as numbers (vi, I, V, IV) with no key in the header. Should the app support charts in numbers, readable in any key? *Now: not supported; a chart with an empty key prints no "Key of".*
+
+**Q20. How the new Legend words print.** 2T, a tempo, accel, freely, cresc, oct and rasg are not in any sample chart. *Now: the tempo and expression words print like "(simile)" (red italic in black parentheses); 2T prints like 1/2T.* The Legend shows the arrows in red; today's charts print the down arrow blue. *Now: blue.*
+
+**Q21. The full Legend on the cover.** The cover prints 13 of the Legend's entries. Should it print the full Legend (it would need about a page)? *Now: the 13 entries, unchanged.*
+
+**Q22. Time signature in the header.** The guide says to add it when not 4/4; no sample shows where. *Now: after Swing, before BPM, e.g. "(Key of G, 6/8, BPM=90)".*
 
 **Q4. Date on the chart.** Last-saved date, or a revision date you set? *Now: the chart's `date` field.* (§10.5)
 
@@ -54,7 +89,7 @@ Last updated: 2026-11-10.
 
 ### Editor
 
-**Q15. Watermark on exported PDFs.** What text, where, and who sees which version? *Now: no watermark.*
+**Q15. Watermark on exported PDFs.** The Lyric Format guide asks for a custom "Musicians Club" watermark and two PDFs per chart, one without it, with "WM" added to one file name. Which file gets "WM" is unclear. The owner will add the watermark later (2026-11-27). *Now: no watermark.*
 
 **Q16. Editor symbols.** The symbols authors type (`<` `>`, `!!` for stop and hold, `@1'` for the second riff color, `*` for a gray chord, `_` and `^`) are proposals. Keep or change them? See [NOTES.md](NOTES.md#song-chart-text-format).
 

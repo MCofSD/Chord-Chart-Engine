@@ -87,10 +87,9 @@ function headerSvg(chart: Chart, which: "beside" | "full", warnings: string[]): 
   svg += centered([text(m.title.toUpperCase(), H.titleSize, "courier", "#000000")], H.center, g.titleBaseline, H.maxWidth, "title", warnings);
   // "Original" means the chart is in the original key (CLAUDE.md §4.3).
   const original = m.originalKey === undefined || m.originalKey === m.key;
-  const sub: Run[] = [
-    text(`${m.artist}${m.year ? `, ${m.year}` : ""} `, H.subtitleSize, "courier", "#000000"),
-    text(`(Key of ${m.key}${original ? ", Original" : ""})`, H.keySize, "courier", "#000000"),
-  ];
+  const sub: Run[] = [text(`${m.artist}${m.year ? `, ${m.year}` : ""}${m.key ? " " : ""}`, H.subtitleSize, "courier", "#000000")];
+  // A chart with no key (e.g. the "No Key" sample) prints no key part.
+  if (m.key) sub.push(text(`(Key of ${m.key}${original ? ", Original" : ""})`, H.keySize, "courier", "#000000"));
   svg += centered(sub, H.center, g.subtitleBaseline, H.maxWidth, "artist line", warnings);
   return svg;
 }
@@ -247,9 +246,10 @@ function symbolSvg(symbol: string, size: number, x: number, baseline: number): s
 /** The registry decides what the Legend must say; the rules file says how it reads. */
 function checkLegend(warnings: string[]) {
   const confirmed = new Set(LEGEND.filter((e) => e.confirmed).map((e) => e.id));
+  const onCover = new Set(LEGEND.filter((e) => e.onCover).map((e) => e.id));
   const printed = new Set([...LG.footnotes, ...LG.entries].map((e) => e.id));
   for (const id of printed) if (!confirmed.has(id)) warnings.push(`cover: Legend entry "${id}" is not a confirmed registry entry`);
-  for (const id of confirmed) if (!printed.has(id)) warnings.push(`cover: registry entry "${id}" is missing from the printed Legend`);
+  for (const id of onCover) if (!printed.has(id)) warnings.push(`cover: registry entry "${id}" is missing from the printed Legend`);
 }
 
 function legendSvg(p: Panel, warnings: string[]): string {

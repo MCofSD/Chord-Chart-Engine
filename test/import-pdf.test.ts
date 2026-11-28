@@ -6,7 +6,7 @@ import { importChartPdf, placementOf } from "../src/importers/pdf-chart/index.js
 import { parseLyricRow } from "../src/importers/pdf-chart/lyricline.js";
 import { beatTag } from "../src/importers/pdf-chart/style.js";
 import type { Chart, ChordLineItem } from "../src/model/chart.js";
-import { RULES, sectionTypeOf } from "../src/rules/index.js";
+import { INSTRUMENTS, RULES, sectionTypeOf } from "../src/rules/index.js";
 
 // Synthetic glyph rows (made-up text; no copyrighted lyrics).
 const BASE = 100;
@@ -49,7 +49,7 @@ describe("chord row", () => {
   });
 
   it("reads parenthesized instrument marks and directions from the rules' vocabulary", () => {
-    for (const inst of RULES.symbols.instruments) {
+    for (const inst of INSTRUMENTS) {
       const gs = [...run("(", 50, { size: 12 }), ...run("+", 56, { size: 12, bold: true, color: C.red }), ...run(inst, 63, { size: 12, color: C.red }), ...run(")", 63 + inst.length * 6.6, { size: 12 })];
       expect(items(gs)).toEqual([[{ t: "instrument", op: "add", text: inst }]]);
     }

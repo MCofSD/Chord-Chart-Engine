@@ -10,6 +10,11 @@ samples/American Boy*.docx
 samples/Awitin Mo*.docx
 samples/Since U Been Gone*.docx
 samples/So Easy*.docx
+samples/Mad World - Gary Jules (2001).docx
+samples/Chord spacing - *.docx
+samples/Repeats, *.docx
+samples/Swing, *.docx
+samples/Sample No Key*.docx
 test/fixtures/charts/subg-chorus.json
 
 # Local working charts (copyrighted lyrics): never commit

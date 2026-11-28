@@ -11,6 +11,17 @@
       "_blue": "Dark blue: the first repeated riff's circled numbers (and the down arrow). The second riff uses light blue (render.riffColors).",
       "blue": "#0000FF",
       "black": "#000000"
+    },
+    "_instruments": "Instrument abbreviations and meanings from the Music Legend (samples/Music Legend.pdf, owner 2026-11-27). The importer, the text format and the checks accept these, plus symbols.instrumentsLegacy.",
+    "instruments": {
+      "AGtr": "acoustic guitar", "Bnd": "Band", "Bss": "bass guitar", "BUVox": "backup vocals", "Bll": "bell",
+      "Cllo": "cello", "Clp": "clap", "Cmbl": "cymbals", "Cwbl": "cowbells", "Drm": "drums",
+      "EGtr": "electric guitar", "EPno": "electric piano", "Flte": "flute", "Gtr": "guitar", "Hca": "Harmonica",
+      "HH": "Hi-Hat", "Hrn": "Horn section", "KD": "kick drum", "LGtr": "lead guitar", "MGtr": "muted guitar",
+      "Orgn": "organ", "Pno": "piano", "Prcn": "percussion", "RGtr": "rhythm guitar", "RS": "rim shot",
+      "Sax": "saxophone", "Snp": "finger snap", "Snr": "snare", "Shkr": "shaker", "Str": "strings",
+      "Snth": "Synthesizer", "Tmb": "tambourine", "Toms": "tom toms", "Trp": "trumpet", "Trgl": "triangle",
+      "Vox": "vocals", "XStk": "Cross Stick"
     }
   },
 
@@ -56,7 +67,12 @@
       "titleSize": 18,
       "artistSize": 14,
       "_keySize": "'(Key of G, BPM=131)' Calibri 12, right-aligned.",
-      "keySize": 12
+      "keySize": 12,
+      "_info": "Fields of the right-hand '(Key of ..., BPM=...)' block, in this order, joined with ', '. Order seen in the sample charts (2026-11-27): '(Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125)', '(Key of D, Drop D Tuning, BPM=72)'. The Lyric Format guide adds the time signature when not 4/4; where it goes in the block is not shown in any sample (verify). A field that is not set is left out; an empty key prints no 'Key of'. {value} is the field's value; the mode follows the key in brackets.",
+      "info": {
+        "order": ["key", "tuning", "capo", "feel", "meter", "bpm"],
+        "formats": { "key": "Key of {value}", "mode": " [{value}]", "tuning": "{value}", "capo": "Capo on {value}", "feel": "{value}", "meter": "{value}", "bpm": "BPM={value}" }
+      }
     },
     "footer": { "baseline": 789.1, "size": 11 },
     "rule": {
@@ -359,7 +375,16 @@
       { "match": "^(end|ending|coda)", "type": "ending" }
     ],
     "_repeatWord": "Word that starts a 'Repeat Chorus' line.",
-    "repeatWord": "Repeat"
+    "repeatWord": "Repeat",
+    "_endBars": "Lyric Format guide (2020): Intro and Break captions get end bars; Verse, Chorus and Refrain do not. Recorded only: not applied yet, waiting on the owner's look decision (OPEN-QUESTIONS D1).",
+    "endBarTypes": ["intro", "break"],
+    "_sameChordsRef": "Lyric Format guide: a section that points to another section's chords ('Use chords of Verse') prints that section name bold, no color change (unlike 'Repeat Chorus'). Recorded only: not applied yet.",
+    "sameChordsRefStyle": { "bold": true, "colored": false }
+  },
+
+  "files": {
+    "_name": "Lyric Format guide (2020): 'Song Title - Artist (Year, Key of X)'; the key part only when the chart is not in the original key. Title, year and key go in the document title, the artist in the author. Recorded only: export does not name files yet.",
+    "name": "{title} - {artist} ({year}{, Key of key})"
   },
 
   "symbols": {
@@ -376,13 +401,23 @@
     "instrumentOps": { "+": "add", "-": "remove", "⊕": "only", "⊗": "except" },
     "_instrumentJoin": "Several instruments in one mark, e.g. '(+Bss/Drm)'.",
     "instrumentJoin": "/",
-    "instruments": ["Bnd", "Drm", "Gtr", "RGtr", "LGtr", "Bss", "Snr", "Pno", "Org", "Hrn", "Prcn", "KD", "XStk", "Synth", "E. Piano"],
-    "directions": ["simile", "ritard", "NC", "dstrn", "Vamp", "1/2T"],
+    "_instrumentsLegacy": "Spellings seen in older charts that differ from the Legend (Legend: Orgn, Snth, EPno). Still read; the Legend list is legend.instruments.",
+    "instrumentsLegacy": ["Org", "Synth", "E. Piano"],
+    "_directions": "Direction words. parenDirections print in parentheses ('(simile)'); wordDirections print bare ('Vamp'). The Legend (2026-11-27) adds 2T, a tempo, accel, freely, cresc, oct and rasg; how these new ones print is a first guess, styled like their neighbours in today's charts (verify).",
+    "directions": ["simile", "ritard", "NC", "dstrn", "Vamp", "1/2T", "2T", "a tempo", "accel", "freely", "cresc", "oct", "rasg"],
+    "parenDirections": ["NC", "simile", "ritard", "a tempo", "accel", "freely", "cresc", "oct", "rasg"],
+    "wordDirections": ["1/2T", "2T", "Vamp", "dstrn"],
+    "_italicDirections": "Printed in red italic inside black parentheses, like '(simile)'. The others print red upright.",
+    "italicDirections": ["simile", "ritard", "a tempo", "accel", "freely", "cresc", "oct", "rasg"],
     "_times": "Repeat count such as '(2x)'.",
     "times": "^\\d+x$",
     "endingOpen": "{",
     "endingClose": "}",
+    "_arrows": "Legend: up/down arrow = an octave higher/lower.",
     "arrowDown": "↓",
+    "arrowUp": "↑",
+    "_fermata": "Legend: fermata, hold or pause (red).",
+    "fermata": "𝄐",
     "_refGlyphs": "Circled riff numbers 1-10 as Unicode (the Word PDFs use Wingdings U+F08C-U+F095 for the same).",
     "refGlyphs": ["❶", "❷", "❸", "❹", "❺", "❻", "❼", "❽", "❾", "❿"],
     "_minor": "A quality starting with 'm' (but not 'maj') is minor; its 'm' counts in the chord's core weight.",

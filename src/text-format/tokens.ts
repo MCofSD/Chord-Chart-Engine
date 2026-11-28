@@ -6,7 +6,8 @@
  *
  * Every symbol here is a proposal until the owner signs off. (verify)
  */
-import type { Anchor, ChordLineItem } from "../model/chart.js";
+import type { Anchor, ChordLineItem, Direction } from "../model/chart.js";
+import { RULES } from "../rules/index.js";
 import type { ChordName } from "../model/voicing.js";
 
 export interface ParsedGroup {
@@ -26,8 +27,10 @@ const ENDING_OPEN = /\{([^.\s{}]+)\./y;
 const METER = /(\d+)\/(\d+)/y;
 const REF = /@(\d+)('*)/y;
 const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
-const WORD_DIRECTIONS = ["1/2T", "Vamp", "dstrn"] as const;
-const PAREN_DIRECTIONS = ["NC", "simile", "ritard"] as const;
+// Direction words come from the rules (symbols.wordDirections / parenDirections): bare "Vamp", parenthesized "(simile)".
+const WORD_DIRECTIONS = RULES.symbols.wordDirections as Direction[];
+const PAREN_DIRECTIONS = RULES.symbols.parenDirections as Direction[];
+const FERMATA = RULES.symbols.fermata;
 const INSTRUMENT_OPS: Record<string, "add" | "remove" | "only" | "except"> = { "+": "add", "-": "remove", "⊕": "only", "⊗": "except" };
 const OP_SYMBOL = { add: "+", remove: "-", only: "⊕", except: "⊗" } as const;
 
@@ -90,6 +93,8 @@ function readItem(s: string, i: number): { item: ChordLineItem | null; end: numb
   if (c === "-" && !/\d/.test(s[i + 1] ?? "")) return { item: { t: "same" }, end: i + 1 };
   if (c === "}") return { item: { t: "endingClose" }, end: i + 1 };
   if (c === "↓") return { item: { t: "arrowDown" }, end: i + 1 };
+  if (c === "↑") return { item: { t: "arrowUp" }, end: i + 1 };
+  if (s.startsWith(FERMATA, i)) return { item: { t: "fermata" }, end: i + FERMATA.length };
   let m = match(ENDING_OPEN, s, i);
   if (m) return { item: { t: "endingOpen", n: m[1]! }, end: i + m[0].length };
   const stopAt = (j: number) => (s.startsWith("//", j) ? "abrupt" : s.startsWith("!!", j) ? "hold" : undefined);
@@ -145,7 +150,8 @@ function readItem(s: string, i: number): { item: ChordLineItem | null; end: numb
       const b = readBeats(s, z + 1);
       return { item: withBeats({ t: "instrument", op, text: inner.slice(1) } as ChordLineItem, b.beats), end: b.end };
     }
-    if ((PAREN_DIRECTIONS as readonly string[]).includes(inner)) return { item: { t: "direction", text: inner as (typeof PAREN_DIRECTIONS)[number] }, end: z + 1 };
+    if ((PAREN_DIRECTIONS as string[]).includes(inner)) return { item: { t: "direction", text: inner as Direction }, end: z + 1 };
+    if (inner === "fermata") return { item: { t: "fermata" }, end: z + 1 };
     if (/^\d+x$/.test(inner)) return { item: { t: "times", text: inner }, end: z + 1 };
     return { item: { t: "text", text: inner }, end: z + 1 };
   }
@@ -219,11 +225,13 @@ export function itemText(item: ChordLineItem): { text: string; rootAt?: number }
       if (item.beats === undefined) return { text: sym };
       return { text: item.beatsFirst ? `[${item.beats}]${sym}` : `${sym}[${item.beats}]` };
     }
-    case "direction": return { text: (PAREN_DIRECTIONS as readonly string[]).includes(item.text) ? `(${item.text})` : item.text };
+    case "direction": return { text: PAREN_DIRECTIONS.includes(item.text) ? `(${item.text})` : item.text };
     case "times": return { text: `(${item.text})` };
     case "ref": return { text: `@${item.n}${"'".repeat(Math.max(0, (item.riff ?? 1) - 1))}` };
     case "meter": return { text: `${item.top}/${item.bottom}` };
     case "arrowDown": return { text: "↓" };
+    case "arrowUp": return { text: "↑" };
+    case "fermata": return { text: FERMATA };
     case "endingOpen": return { text: `{${item.n}.` };
     case "endingClose": return { text: "}" };
   }

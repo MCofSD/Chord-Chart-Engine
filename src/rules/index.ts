@@ -16,3 +16,6 @@ export function sectionTypeOf(label: string): SectionType {
   for (const p of sectionPatterns) if (p.re.test(label.trim())) return p.type;
   return "other";
 }
+
+/** Instrument abbreviations the tools accept: the Legend's (legend.instruments), then older spellings (symbols.instrumentsLegacy). */
+export const INSTRUMENTS: readonly string[] = [...Object.keys(rules.legend.instruments), ...rules.symbols.instrumentsLegacy];

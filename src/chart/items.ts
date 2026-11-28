@@ -1,5 +1,6 @@
 /** Chord-line items (chords, bar lines, Legend marks) as styled runs. */
-import { CIRCLED_PLUS, CIRCLED_TIMES, FLAT, NEG_CIRCLED, SHARP } from "../text/glyphs.js";
+import { CIRCLED_PLUS, CIRCLED_TIMES, FERMATA, FLAT, NEG_CIRCLED, SHARP } from "../text/glyphs.js";
+import { RULES } from "../rules/index.js";
 import type { ChordLineItem } from "../model/chart.js";
 import type { ChordName } from "../model/voicing.js";
 import { runsWidth, runWidth, type Run } from "./runs.js";
@@ -8,6 +9,8 @@ import { CHART } from "./tokens.js";
 const C = CHART.colors;
 const K = CHART.chord;
 const M = CHART.marks;
+const ITALIC_DIRECTIONS = new Set<string>(RULES.symbols.italicDirections);
+const PAREN_DIRECTIONS = new Set<string>(RULES.symbols.parenDirections);
 
 const accidental = (a: string, size: number, fill: string, dy = 0): Run => ({
   kind: "glyph", glyph: a === "b" ? FLAT : SHARP, size: size * K.glyphScale, fill, dy,
@@ -168,8 +171,9 @@ export function itemRuns(item: ChordLineItem): Run[] {
       return item.beatsFirst ? [...beatRuns(item.beats), slash] : [slash, ...beatRuns(item.beats)];
     }
     case "direction":
-      if (item.text === "simile" || item.text === "ritard") return [small("(", C.ink), small(item.text, C.red, "arialItalic"), small(")", C.ink)];
-      if (item.text === "NC") return [small("(NC)", C.red)];
+      // rules symbols: italic words print "(simile)"-style; other parenthesized words "(NC)"-style; the rest bare.
+      if (ITALIC_DIRECTIONS.has(item.text)) return [small("(", C.ink), small(item.text, C.red, "arialItalic"), small(")", C.ink)];
+      if (PAREN_DIRECTIONS.has(item.text)) return [small(`(${item.text})`, C.red)];
       return [small(item.text, C.red)];
     case "times":
       return [small("(", C.ink), small(item.text, C.red), small(")", C.ink)];
@@ -182,7 +186,10 @@ export function itemRuns(item: ChordLineItem): Run[] {
     case "meter":
       return [{ kind: "stack", top: String(item.top), bottom: String(item.bottom), size: M.meterSize, face: "arialBold", fill: C.red }];
     case "arrowDown":
-      return [{ kind: "text", text: "↓", size: M.size, face: "arial", fill: C.blue }];
+    case "arrowUp":
+      return [{ kind: "text", text: item.t === "arrowUp" ? "↑" : "↓", size: M.size, face: "arial", fill: C.blue }];
+    case "fermata":
+      return [{ kind: "glyph", glyph: FERMATA, size: M.size, fill: C.red }];
     case "endingOpen":
       return [
         { kind: "text", text: "{", size: M.size, face: "arial", fill: C.ink },

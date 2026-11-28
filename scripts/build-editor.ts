@@ -178,7 +178,7 @@ details td{padding:2px 10px 2px 0;vertical-align:top}
 <details>
 <summary>How to write a Song Chart</summary>
 <table>
-<tr><td><code>Title: …</code></td><td>Header lines at the top: Title, Artist, Year, Key, Original key, BPM, Meter, Tuning, Language, Syllables, Date.</td></tr>
+<tr><td><code>Title: …</code></td><td>Header lines at the top: Title, Artist, Year, Key, Mode, Original key, Capo, Feel, BPM, Meter, Tuning, Language, Syllables, Date. Mode, Tuning, Capo, Feel and a meter other than 4/4 print in the header block, e.g. (Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125).</td></tr>
 <tr><td><code>Syllables: de-di-cat-ed, fire</code></td><td>How this song splits words into sung syllables, where it differs from the automatic split (no hyphen = one syllable). Also set from the menu when you click a word.</td></tr>
 <tr><td><code># 1st Ver</code></td><td>Starts a section. The type comes from the label; add <code>=bridge</code> to set it.</td></tr>
 <tr><td>chord line</td><td>Chords sit over the lyric line below. A chord's letter goes over the syllable it lands on; a bar line just before it.</td></tr>
@@ -187,12 +187,12 @@ details td{padding:2px 10px 2px 0;vertical-align:top}
 <tr><td>click a syllable</td><td>On the page: add, change or remove its chord, placed before, on or after it. With "Chords follow their syllables" on, typing more words or longer chord names keeps every chord on its syllable.</td></tr>
 <tr><td><code>*G</code> <code>(G)</code></td><td>Gray chord (no bass); chord in parentheses.</td></tr>
 <tr><td><code>F_b5</code></td><td>Quality that starts with b or #: F with ♭5 (not F♭5).</td></tr>
-<tr><td><code>(+Drm)[4]</code> <code>(-Gtr)</code> <code>(⊕Gtr)</code> <code>(⊗Snr)</code></td><td>Instrument in, out, only, except.</td></tr>
+<tr><td><code>(+Drm)[4]</code> <code>(-Gtr)</code> <code>(⊕Gtr)</code> <code>(⊗Snr)</code></td><td>Instrument in, out, only, except. Names come from the Music Legend (Gtr, Bss, Drm, Pno, Orgn, Snth...); others are flagged.</td></tr>
 <tr><td><code>//</code> <code>!!</code> <code>[4]//</code></td><td>Abrupt stop (red //), stop and hold (green //), with beats.</td></tr>
 <tr><td><code>@1</code> <code>@2'</code></td><td>Riff reference (circled number); ' = second riff colour.</td></tr>
-<tr><td><code>|-</code> <code>/E</code> <code>3/4</code> <code>↓</code></td><td>Same chord another bar, new bass only, meter change, down arrow.</td></tr>
+<tr><td><code>|-</code> <code>/E</code> <code>3/4</code> <code>↑</code> <code>↓</code> <code>(fermata)</code></td><td>Same chord another bar, new bass only, meter change, an octave higher / lower, fermata (hold or pause).</td></tr>
 <tr><td><code>{2.</code> <code>}</code> <code>(2x)</code></td><td>Repeat ending, end of ending, times.</td></tr>
-<tr><td><code>Vamp</code> <code>dstrn</code> <code>1/2T</code> <code>(NC)</code> <code>(simile)</code> <code>(ritard)</code></td><td>Legend directions.</td></tr>
+<tr><td><code>Vamp</code> <code>dstrn</code> <code>1/2T</code> <code>2T</code> <code>(NC)</code> <code>(simile)</code> <code>(ritard)</code> <code>(a tempo)</code> <code>(accel)</code> <code>(freely)</code> <code>(cresc)</code> <code>(oct)</code> <code>(rasg)</code></td><td>Legend directions.</td></tr>
 <tr><td><code>(any words)</code> <code>&gt;&gt;(simile)</code></td><td>Free-text instruction; &gt;&gt; puts a group at the right margin.</td></tr>
 <tr><td><code>@2 Lyric…</code></td><td>Lyric comes in on beat 2. Also set by clicking the space left of a line's lyric on the page, with the chord on beat 1.</td></tr>
 <tr><td><code>_words_</code> <code>^(words)^</code></td><td>Backup vocals (italic); smaller aside.</td></tr>

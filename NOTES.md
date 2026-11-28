@@ -310,3 +310,27 @@ Started 2026-11-09 (CLAUDE.md §2 item 4). What authors type in the editor; pars
 - A timed chord still sits on its beat; for "before" the syllable moves to it.
 - Measured in the originals (16 pt): SUBG `|G` before "You": weighted middle 1.2 pt before the start; `E(m)5[4&]` before "gone": E overlaps "been" by 4 pt; So Easy `Adim7[2a]` before "gree": 7.6 pt into it (the A is centered on the start), "a" 6 pt clear with the hyphen between; `|EbMaj7` after "dreams": 2.1 pt before its end. Rules: `render.spacing.beforeOffset`, `afterOffset`, `placePad`, `beforeWordOverlap`.
 - **Importer**: a chord is "before" a syllable when its core letters (root, flat/sharp, minor m) straddle the syllable's start by at least `import.straddleMin` (1.5 pt) and its weighted middle is nearer the start than the middle; "after" likewise for the end; otherwise "on". A core covering a short word from edge to edge stays "on". Each before/after read is flagged in review.txt. A word the author hyphenated in the PDF ("a - gree") keeps only the author's split; the automatic split ("ag|ree") is not added on top.
+
+# House style documents (owner, 2026-11-27)
+
+The owner added the club's style documents and new themed samples to `samples/`. All were readable as they are.
+
+## What each document says
+
+- **Lyric Format.pdf** (revision 6/2/2020). Word defaults: 0.25" margins, 0.2" default tabs, single spacing, 6 pt after, 1" hanging indent, top and bottom borders; Arial 16 pt (alternates Arial Narrow, Georgia Pro), black chords, gray lyrics; a "Musicians Club" watermark; "Page X of Y" footer; section colors blue, green, purple, brown. An annotated page gives sizes per element. Notes: hyphenate when a chord depends on a syllable; equal bar spacing when possible; `| -` for a repeated chord except at a section start; a downbeat chord that lands on the previous section's lyric may print in parentheses, gray; "use chords of" references print the section name bold, no color; `//` green holds a strum; fit to 2 pages by cutting paragraph spacing, then font size down to 16 pt, then line spacing; keep sections on one page; the title may move off center. File and properties naming, and two PDFs per chart (with and without the watermark).
+- **Lyric Sheet Checklist.pdf** (started 5/26/2020). Checks: matching title, file name and properties; watermark; page numbers; borders on all sections; fonts (lyrics and superscripts 20 pt, notes and backup-only vocals 16 pt, sections 14 pt; chords 20 pt, bass 18 pt, flats and sharps 16 pt); verify chords by playing; syllable splits; proportional bar spacing; gray lyrics; italic backup vocals.
+- **Music Legend.pdf**: the full Legend: 37 instruments, time marks (½T, 2T, a tempo, accel, freely, ritard, nth time, beat counts, #x, {#.}, #/#), others (arrows for octaves, cresc, dstrn, NC, oct, ⊕, ⊗, #/riff, rasg, simile, Vamp, //, fermata, colons) and the three footnotes.
+- **Themed samples** (chart .docx with lyrics, local only): three "Chord spacing" charts, "Repeats, x time around", "Swing, Triplets, Time Signature Changes and Guitar Capo", "Sample No Key" (chords as numbers: vi, I, V, IV; header with no key), and the Mad World chart and its filled cover.
+
+## Adopted now
+
+- **Legend registry** (`src/legend/registry.ts`): every mark the Legend, the guide or the owner defines is confirmed with its meaning. `onCover` marks the 13 entries today's cover Legend prints; the cover is unchanged.
+- **Instruments**: the Legend's 37 abbreviations are data in `rules legend.instruments`; the older spellings Org, Synth and E. Piano are still read (`symbols.instrumentsLegacy`). The importer and the text format flag any other name.
+- **New marks**: directions 2T, a tempo, accel, freely, cresc, oct, rasg; the up arrow (octave higher); the fermata (red, Noto Music outline). How the new words print is a first guess, styled like their neighbours: tempo and expression words as "(simile)", 2T like 1/2T (`symbols.parenDirections`, `wordDirections`, `italicDirections`; verify). Text format: `2T`, `(a tempo)`, `↑`, `(fermata)` or `𝄐`.
+- **Header block**: fields seen in the samples, built in the rules' order (`render.header.info`): `(Key of Eb [Bb Mixolydian], Drop D Tuning, Capo on 1, Swing, 6/8, BPM=125)`. New meta fields `mode`, `capo`, `feel`; `tuning` now also prints in the chart header. The meter prints only when it is not 4/4 (guide). An empty key prints no "Key of" on the chart or the cover. The importer reads these fields, including the mismatched bracket in "Key of Eb (F Dorian]".
+- **Recorded, not applied** (they change the look): end bars on Intro and Break only (`sections.endBarTypes`), bold uncolored "use chords of" references (`sections.sameChordsRefStyle`), the file name pattern (`files.name`).
+- Every existing chart and cover renders byte for byte the same, and the importer gives the same output on the five sample PDFs.
+
+## Waiting on the owner
+
+The guide and the recent charts differ in sizes, margins and fitting; each item is listed in OPEN-QUESTIONS.md (D1) for a decision. The watermark comes later (owner). Number charts (the "Sample No Key" chart) are an open question.
