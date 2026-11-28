@@ -4,30 +4,19 @@ Everything waiting on an answer, a file, or a check, in one place. Each item say
 
 Last updated: 2026-11-27.
 
-## Decisions on the house style (owner: decide item by item)
+## House style: still open (owner, 2026-11-27)
 
-**D1. Lyric Format guide (2020) vs. the recent charts.** The style documents in `samples/` (see [NOTES.md](NOTES.md#house-style-documents-owner-2026-11-27)) differ from the recent charts that the app copies today. Pick a side for each row. *Now: the recent charts' look, unchanged.*
+The owner decided most of the guide-vs-recent-charts list on 2026-11-27 (see [NOTES.md](NOTES.md#decisions-owner-2026-11-27), with the deviations from the guide). These stay open:
 
-| Item | Lyric Format / Checklist (2020) | Recent charts (what the app draws) |
-|---|---|---|
-| Page margins | 0.25" all sides | 0" top and bottom, 0.1" sides |
-| Lyric and chord size | 16 pt (Format); 20 pt (Checklist) | 16 pt (the "Sample No Key" chart: 20 pt) |
-| Chord flat/sharp | 16 pt | 12 pt |
-| Slash bass and its flat/sharp | 18 / 14 pt | 14 / 11 pt |
-| Section caption | 14 pt | 9 pt |
-| "Repeat" word | 16 pt | 12 pt |
-| Notes in parentheses | 16 pt, red | 12 pt, red |
-| Backup-only lyrics | bracketed italic, 16 pt | parenthesized italic, 12 to 14 pt |
-| Music start (hanging indent) | 1" | 0.5" from the margin (0.6" from the edge) |
-| Default tab stop | 0.2" (also set in every sample .docx) | 0.5" grid for untimed chords past the lyric (owner, 2026-11-08) |
-| Header | Arial; title bold, centered; artist and year 16 pt; info block 16 pt; date 10 pt | Calibri; title 18 pt bold, artist 14 pt, info 12 pt, date 10 pt |
-| Key in the header | only if different from the original radio version | always printed |
-| Alternate fonts | Arial Narrow, Georgia Pro | Arial Narrow |
-| Fitting to 2 pages | paragraph spacing to 0, then font size down to 16 pt, then line spacing | rhythm spacing flexes, then 82% narrowing, then wrapping; fonts never shrink |
-| End bars | Intro and Break captions get end bars; Verse, Chorus, Refrain don't | not drawn (rule recorded: `sections.endBarTypes`) |
-| "Use chords of" a section | section name bold, no color | not drawn yet (rule recorded: `sections.sameChordsRefStyle`) |
+**D2. Backup-only vocals.** The guide says bracketed italic at 16 pt; the recent charts use parentheses, italic, 12 to 14 pt, e.g. "(I miss you)". *Now: parentheses, italic, 16 pt in the 20 pt set.*
 
-The Checklist sizes (chord 20, bass 18, flat/sharp 16) and the recent charts (16, 14, 12) keep about the same ratio, so the recent charts look like the same system at 80%.
+**D3. "Use chords of" a section.** The guide prints the referenced section name bold with no color. The only sample, Awitin Mo At Isasayaw Ko (Instr: "(Use chords for Verse, Refrain, then Chorus ⊕last two bars)"), prints it all in plain red, with no bold. *Now: free red text, as in the sample (rule recorded: `sections.sameChordsRefStyle`).*
+
+**D4. Georgia Pro.** The guide names it as an alternate font. When would a chart use it? *Now: not used.*
+
+**D5. Arrow color.** The Legend shows the octave arrows red; the recent charts print the down arrow blue. *Now: blue.*
+
+**D6. One size per chart.** A chart uses one size from 20 pt down to 16 pt (owner, 2026-11-27: "for now"). Should a single long line or section be allowed its own smaller size later? *Now: one size per chart.*
 
 ## Known bugs
 
@@ -47,29 +36,19 @@ The Checklist sizes (chord 20, bass 18, flat/sharp 16) and the recent charts (16
 
 ### Project
 
-**Q1. Divider line on covers.** The templates have a line between the first row of diagrams and the rest. Does it mean primary vs. other chords? *Now: not drawn.* (CLAUDE.md §10.2)
+**Q1. Divider line on covers.** The templates have a line between the first row of diagrams and the rest. Does it mean primary vs. other chords? Deferred again (owner, 2026-11-27). *Now: not drawn.* (CLAUDE.md §10.2)
 
-**Q2. More than 76 diagrams.** What happens past 56 on page 1 plus 20 on page 2? *Now: the extra diagrams are left off, with a warning.* (§10.3)
+**Q2. More than 76 diagrams.** What happens past 56 on page 1 plus 20 on page 2? Deferred again (owner, 2026-11-27). *Now: the extra diagrams are left off, with a warning.* (§10.3)
 
-**Q3. Marks not in the Legend.** Mostly answered 2026-11-27 by the full Music Legend and the Lyric Format guide (now in the registry). Still open: parentheses around lyrics. Are they ad-libs, or backup-only vocals (the guide says "bracketed italic if backup singer only")? *Now: drawn as in today's charts.* (§10.4)
+**Q3. Marks not in the Legend.** Mostly answered 2026-11-27 by the full Music Legend and the Lyric Format guide (now in the registry). Still open: parentheses around lyrics. Are they ad-libs, or backup-only vocals? Either; kept open with D2 (owner, 2026-11-27). *Now: drawn as in today's charts.* (§10.4)
 
-**Q19. Number charts.** The "Sample No Key" chart writes chords as numbers (vi, I, V, IV) with no key in the header. Should the app support charts in numbers, readable in any key? *Now: not supported; a chart with an empty key prints no "Key of".*
-
-**Q20. How the new Legend words print.** 2T, a tempo, accel, freely, cresc, oct and rasg are not in any sample chart. *Now: the tempo and expression words print like "(simile)" (red italic in black parentheses); 2T prints like 1/2T.* The Legend shows the arrows in red; today's charts print the down arrow blue. *Now: blue.*
-
-**Q21. The full Legend on the cover.** The cover prints 13 of the Legend's entries. Should it print the full Legend (it would need about a page)? *Now: the 13 entries, unchanged.*
-
-**Q22. Time signature in the header.** The guide says to add it when not 4/4; no sample shows where. *Now: after Swing, before BPM, e.g. "(Key of G, 6/8, BPM=90)".*
-
-**Q4. Date on the chart.** Last-saved date, or a revision date you set? *Now: the chart's `date` field.* (§10.5)
+**Q19. Number charts.** The "Sample No Key" chart writes chords as numbers (vi, I, V, IV) with no key in the header. Owner, 2026-11-27: yes, later. To plan: how numbers are typed, stored and printed. *Now: not supported; a chart with an empty key prints no "Key of".*
 
 **Q5. Website.** Publish from this tool into WordPress, or replace parts of it (membership, library)? *Now: assume publishing into WordPress.* (§10.6)
 
 **Q6. Alternate voicings on covers.** Do covers need voicing sets per instrument ("for Acoustic")? How are they chosen? *Now: a chart can list an "Alternate (for ...)" group by hand.* (§10.7)
 
 **Q7. "Original" in the title block.** Is it a version label (e.g. for transposed versions)? *Now: printed unless the chart's `originalKey` differs from its key.* (§10.8)
-
-**Q8. The logo in the public repo.** The Musicians' Club logo is in `assets/cover/` on GitHub. Keep it public, or move it to `local/`? *Now: public.*
 
 ### Covers and chords
 
@@ -108,11 +87,15 @@ First guesses or measurements from too few samples. Each is in [rules/chart-rule
 - the previous word (for "before") or the next word (for "after") is too close;
 - the syllable is very short and the chord is longer than its lyric.
 
-**V3. Row height.** 20 pt normally, squeezed down to 17 pt at most to keep a chart on 2 pages. (`render.row.height`, `render.squish`)
+**V3. Row height.** 25 pt at 20 pt text (20 pt at 16 pt), squeezed down to 21.25 (17) at most to keep a chart on 2 pages. The 20 pt values are the 16 pt measurements x 1.25. (`render.row.height`, `render.squish`)
 
-**V4. Bottom of the page.** Sections end no lower than 779 pt. (`render.page.bottomLimit`)
+**V4. Bottom of the page.** Sections end at least 13 pt above the bottom margin (779 pt on the tablet version, 761 on print). (`render.page.frame.bottomGap`)
 
-**V5. Lyric entering after beat 1.** 25.2 pt per beat of delay. (`render.spacing.beatWidth`)
+**V15. The 20 pt set.** Sizes the Checklist and Lyric Format don't give are today's 16 pt measurements x 1.25: superscripts 13.25, endings 11.25, circled refs 17.5, meter digits 11.25, captions 11.25, gaps and pads. The header title is 20 pt (not in the guide). Check on paper. (`render.*`)
+
+**V16. Header spacing.** The header baseline sits 19.5 pt below the top margin and the first rule 5 pt under it. On the tablet version (no top margin) the title starts about 5 pt from the paper's edge. (`render.header.baselineBelowTop`, `ruleBelowBaseline`)
+
+**V5. Lyric entering after beat 1.** 31.5 pt per beat at 20 pt (25.2 at 16 pt). (`render.spacing.beatWidth`)
 
 **V6. Stacked meter numbers.** Size of inline time-signature changes. (`render.marks.meterSize`)
 

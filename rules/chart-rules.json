@@ -26,24 +26,32 @@
   },
 
   "render": {
-    "_note": "How charts are drawn. Measured from the sample PDFs (mostly Since U Been Gone); drift between files noted.",
+    "_note": "How charts are drawn. Sizes are the 20 pt set (owner, 2026-11-27: the Lyric Sheet Checklist sizes are the ideal); a chart that doesn't fit shrinks all of them together, down to render.scale.min (16 pt chords). Values from the Checklist / Lyric Format are marked so; the rest are the measurements from the sample PDFs (16 pt charts) x 1.25 (verify). Positions on the page come from the page profile (print or tablet) and the frame offsets below.",
+    "_scale": "Owner, 2026-11-27: one size for the whole chart (for now; Q23). Fit order: squeeze vertical spacing, then shrink the font from max toward min in steps, then narrow lines to narrowScale, then wrap. A chart uses the largest scale at which no line needs narrowing or wrapping and it fits page.targetPages. 1 = 20 pt chords, 0.8 = 16 pt. Notation and snippet images keep their physical size.",
+    "scale": { "max": 1, "min": 0.8, "step": 0.05 },
     "page": {
       "width": 612,
       "height": 792,
-      "_bottomLimit": "Lowest y for a section's closing rule. SUBG page 2 ends with content at 768.6 and its rule just below; the footer baseline is 789.1. (verify)",
-      "bottomLimit": 779,
       "_targetPages": "Charts aim to fit this many pages (owner); more prints a warning.",
-      "targetPages": 2
+      "targetPages": 2,
+      "_profiles": "Page versions (owner, 2026-11-27): 'print' keeps the Lyric Format guide's 0.25 in margins all round (home printers can't print to the edge); 'tablet' uses the recent charts' 0.1 in sides and 0 in top and bottom. Margins in pt.",
+      "profiles": {
+        "print": { "left": 18, "right": 18, "top": 18, "bottom": 18 },
+        "tablet": { "left": 7.2, "right": 7.2, "top": 0, "bottom": 0 }
+      },
+      "defaultProfile": "print",
+      "_frame": "Offsets from the margins, measured on the recent charts (tablet profile). indent: music starts 0.5 in after the left margin (owner kept 0.5 in, not the guide's 1 in). ruleOverhang: section rules reach this far past the margins (5.8 / 606.4 with 7.2 margins). bottomGap: a section's closing rule stays this far above the bottom margin (779 on the recent charts). footerGap: footer baseline above the bottom margin (789.1).",
+      "frame": { "indent": 36, "ruleOverhangLeft": 1.4, "ruleOverhangRight": 1.6, "bottomGap": 13, "footerGap": 2.9 }
     },
     "editor": {
       "_insertBand": "Editor only (owner, 2026-11-14): height of the clickable band centered on each divider rule, where a click inserts a section or a Repeat line. Not drawn in print or export.",
-      "insertBand": 8
+      "insertBand": 10
     },
     "squish": {
-      "_note": "When a chart would run past page.targetPages, vertical spacing is tightened from the max (row.height, section padding) just enough to fit, down to these minimums (owner, 2026-11-09: keep sections whole; squish section height to stay on 2 pages; rows between 17 and 20 pt). Font sizes and notation images never shrink. The minimum row height keeps a chord's superscript clear of the lyric descenders above it at arm's length. (verify)",
-      "minRowHeight": 17,
-      "minPadTop": 0.5,
-      "minPadBottom": 3
+      "_note": "When a chart would run past page.targetPages, vertical spacing is tightened from the max (row.height, section padding) just enough to fit, down to these minimums (owner, 2026-11-09: keep sections whole; rows between 17 and 20 pt at 16 pt text, so 21.25 to 25 at 20 pt). This is the first fitting step, before the font shrinks. The minimum row height keeps a chord's superscript clear of the lyric descenders above it at arm's length. (verify)",
+      "minRowHeight": 21.25,
+      "minPadTop": 0.625,
+      "minPadBottom": 3.75
     },
     "colors": {
       "ink": "#000000",
@@ -57,123 +65,113 @@
     "_repeatColors": "Colors for repeated sections, in priority order (owner, 2026-11-08): the first repeated section from the top of the chart is blue (#0000FF, owner 2026-11-14; was #0070C0), the second green, the third purple (the font colors in Awitin Mo At Isasayaw Ko), the fourth brown #A52A2A (RGB 165, 42, 42; owner, 2026-11-15), the fifth burnt orange #CC6600 (RGB 204, 102, 0), the sixth medium violet red #C71585 (RGB 199, 21, 133) (owner, 2026-11-15). A label is colored only when a later 'Repeat ...' line points back to its section; other labels print black, regular. A seventh repeated section reuses the last color, with a warning.",
     "repeatColors": ["#0000FF", "#00B050", "#7030A0", "#A52A2A", "#CC6600", "#C71585"],
     "header": {
-      "baseline": 17.2,
-      "_dateSize": "Date, Calibri 10, at the left margin.",
+      "_note": "Lyric Format guide (owner chose it, 2026-11-27): Arial (drawn with Arimo, same widths); title bold, ' (Artist, Year)' 16 pt, the info block 16 pt right-aligned, the date 10 pt at the left margin. The header keeps its size when the chart shrinks. Title size is not in the guide: 20 pt as in the 'Sample No Key' chart (verify).",
       "dateSize": 10,
-      "left": 7.2,
-      "right": 604.8,
-      "_titleCenter": "'TITLE' Calibri Bold 18 then ' (Artist, Year)' Calibri 14, centered as one block on x = 295.3 (all five sample PDFs agree to 0.1 pt; not the page center).",
-      "titleCenter": 295.3,
-      "titleSize": 18,
-      "artistSize": 14,
-      "_keySize": "'(Key of G, BPM=131)' Calibri 12, right-aligned.",
-      "keySize": 12,
-      "_info": "Fields of the right-hand '(Key of ..., BPM=...)' block, in this order, joined with ', '. Order seen in the sample charts (2026-11-27): '(Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125)', '(Key of D, Drop D Tuning, BPM=72)'. The Lyric Format guide adds the time signature when not 4/4; where it goes in the block is not shown in any sample (verify). A field that is not set is left out; an empty key prints no 'Key of'. {value} is the field's value; the mode follows the key in brackets.",
+      "titleSize": 20,
+      "artistSize": 16,
+      "keySize": 16,
+      "_baseline": "Header baseline below the top margin, and the first section rule below the baseline (Arimo's 20 pt ascent is about 18 pt). (verify)",
+      "baselineBelowTop": 19.5,
+      "ruleBelowBaseline": 5,
+      "_titleGap": "The title block is centered on the page; it moves off center to keep this much space from the date and the info block (the guide allows an off-center title). With no room left it narrows, down to narrowScale, with a warning.",
+      "titleGap": 7.2,
+      "_info": "Fields of the right-hand '(Key of ..., BPM=...)' block, in this order, joined with ', '. Order seen in the sample charts (2026-11-27): '(Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125)', '(Key of D, Drop D Tuning, BPM=72)'. The meter prints only when not 4/4, spelled out before BPM ('6/8 Time', owner 2026-11-27). keyWhen 'transposed' (owner, 2026-11-27, following the guide): the key (and its mode) prints only when the chart has an originalKey that differs from its key; 'always' prints it on every chart. {value} is the field's value; the mode follows the key in brackets.",
       "info": {
+        "keyWhen": "transposed",
         "order": ["key", "tuning", "capo", "feel", "meter", "bpm"],
-        "formats": { "key": "Key of {value}", "mode": " [{value}]", "tuning": "{value}", "capo": "Capo on {value}", "feel": "{value}", "meter": "{value}", "bpm": "BPM={value}" }
+        "formats": { "key": "Key of {value}", "mode": " [{value}]", "tuning": "{value}", "capo": "Capo on {value}", "feel": "{value}", "meter": "{value} Time", "bpm": "BPM={value}" }
       }
     },
-    "footer": { "baseline": 789.1, "size": 11 },
+    "footer": { "size": 11 },
     "rule": {
-      "_x1": "Section rules run nearly edge to edge (5.8 to 606.4 pt).",
-      "x1": 5.8,
-      "x2": 606.4,
-      "thickness": 0.5,
-      "_firstY": "First rule, under the header (every page, including pages without a header).",
-      "firstY": 22.1
+      "_thickness": "Section rules, gray, this thick on paper at any chart size.",
+      "thickness": 0.5
     },
     "section": {
-      "_labelX": "Label column: Arial 9 at the left margin. Awitin uses 11 pt; 9 pt chosen (most files).",
-      "labelX": 7.2,
-      "labelSize": 9,
-      "_ordinalSize": "Ordinal suffix ('st' in '1st Ver'): 6 pt, raised 3 pt.",
-      "ordinalSize": 6,
-      "ordinalRaise": 3,
-      "_padTop": "First baseline = rule + this (SUBG: 16.4-16.6 pt). Rows start at rule + padTop.",
-      "padTop": 1.9,
-      "_padBottom": "Rule = last row bottom + this (SUBG: last baseline + 10.3).",
-      "padBottom": 6.6,
-      "_snippetPadTop": "Snippet top below the rule.",
-      "snippetPadTop": 1.9,
-      "_labelBaselineOverSnippet": "When a section starts with a snippet, its label (and the overlay text) sit 10 pt below the rule.",
-      "labelBaselineOverSnippet": 10
-    },
-    "content": {
-      "_left": "Music starts at 0.6 inch.",
-      "left": 43.2,
-      "right": 604.8
+      "_labelSize": "Label column at the left margin. The Checklist says 14 pt, but the owner kept the 0.5 in column (2026-11-27), so captions scale like the rest: 9 pt on the 16 pt charts, 11.25 at 20 pt. A deviation from the guide (NOTES.md).",
+      "labelSize": 11.25,
+      "_labelGap": "Space kept between a label and the music column; a label wider than the column narrows to fit (down to narrowScale).",
+      "labelGap": 2,
+      "_ordinalSize": "Ordinal suffix ('st' in '1st Ver'): 6 pt raised 3 pt at 16 pt.",
+      "ordinalSize": 7.5,
+      "ordinalRaise": 3.75,
+      "_padTop": "First baseline = rule + padTop + row.baseline. Rows start at rule + padTop.",
+      "padTop": 2.375,
+      "_padBottom": "Rule = last row bottom + this.",
+      "padBottom": 8.25,
+      "_labelBaselineOverSnippet": "When a section starts with a snippet, its label (and the overlay text) sit this far below the rule.",
+      "labelBaselineOverSnippet": 12.5
     },
     "row": {
-      "_height": "Row height (chord line and lyric line are each one row of 16 pt text) and the MAX row height: used whenever the chart has room (owner, 2026-11-09: max 20 pt, always used when space allows). The original charts measure 18.4 pt. Tightened toward squish.minRowHeight only when that keeps the chart within page.targetPages.",
-      "height": 20,
-      "_baseline": "Baseline below the row top. Keeps the measured 3.7 pt below the baseline for descenders (18.4 - 14.7), so baseline = height - 3.7.",
-      "baseline": 16.3
+      "_height": "Row height (chord line and lyric line are each one row) and the MAX row height: used whenever the chart has room (owner, 2026-11-09: 20 pt at 16 pt text). Tightened toward squish.minRowHeight only when that keeps the chart within page.targetPages.",
+      "height": 25,
+      "_baseline": "Baseline below the row top; keeps 4.6 pt below for descenders.",
+      "baseline": 20.375
     },
     "chord": {
       "_extensionWeight": "Weight of a chord's extension (everything after root, flat/sharp and minor 'm'), taken as one unit at its own middle, relative to one core symbol. Used to find the chord's beat point. Owner: counts for less (2026-11-09); 0.25 (2026-11-15, was 0.5).",
       "extensionWeight": 0.25,
       "_bassWeight": "Weight of a slash bass ('/F#') as one unit at its own middle. Owner: less than an extension, but not nothing (2026-11-09); 0.125 (2026-11-15, was 0.25).",
       "bassWeight": 0.125,
-      "rootSize": 16,
-      "_accidentalSize": "Flat/sharp after the root: 12 pt in the files ('B' 16 + 'b' 12).",
-      "accidentalSize": 12,
-      "_supSize": "Quality and beat tags: 10.6 pt superscript, raised 5.5 pt.",
-      "supSize": 10.6,
-      "supRaise": 5.5,
-      "_bassSize": "Slash bass: '/F' 14 pt, its accidental 11 pt.",
-      "bassSize": 14,
-      "bassAccidentalSize": 11,
+      "_rootSize": "Checklist: chord 20 pt.",
+      "rootSize": 20,
+      "_accidentalSize": "Checklist: sharps/flats 16 pt.",
+      "accidentalSize": 16,
+      "_supSize": "Quality and beat tags: Word superscript of 20 pt (the Checklist's 'superscripts 20 pt') draws at about 13.25 pt, raised 6.9 pt.",
+      "supSize": 13.25,
+      "supRaise": 6.875,
+      "_bassSize": "Checklist: bass 18 pt; Lyric Format: bass sharp/flat 14 pt.",
+      "bassSize": 18,
+      "bassAccidentalSize": 14,
       "_glyphScale": "Symbol outlines at this multiple of the run size (same rule as diagrams).",
       "glyphScale": 1.0,
-      "_slashTuck": "Slash tucked under a preceding superscript, as on the cover diagrams (owner, 2026-11-08). Computed from the Arimo outlines at chart sizes: untucked, the slash is 4.45 pt from a superscript '7' and 2.96 pt from a ')'; these leave about 2 pt in both cases, the diagrams' clearance scaled to a 16 pt root.",
-      "slashTuck": 2.45,
-      "slashTuckAfterParen": 1.0
+      "_slashTuck": "Slash tucked under a preceding superscript, as on the cover diagrams (owner, 2026-11-08): about 2 pt clearance at 16 pt, scaled.",
+      "slashTuck": 3.0625,
+      "slashTuckAfterParen": 1.25
     },
     "_riffColors": "Riff-reference colors by riff (owner, 2026-11-08): first repeated riff dark, second light.",
     "riffColors": ["#0000FF", "#00B0F0"],
     "marks": {
-      "_size": "Bar lines, '-', stops and braces: 16 pt like the chords.",
-      "size": 16,
-      "_smallSize": "Instrument tags, (simile), (2x): 12 pt.",
-      "smallSize": 12,
-      "_endingNumberSize": "Repeat-ending number '1.' in braces: Arial Bold 9.",
-      "endingNumberSize": 9,
-      "_refSize": "Circled reference number: 14 pt.",
-      "refSize": 14,
-      "_meterSize": "Stacked meter digits (an image in the files, about 7 x 17 pt). (verify)",
-      "meterSize": 9
+      "_size": "Bar lines, '-', stops and braces: like the chords.",
+      "size": 20,
+      "_smallSize": "Instrument tags, (simile), (2x) and other notes in parentheses. Checklist: notes 16 pt.",
+      "smallSize": 16,
+      "_endingNumberSize": "Repeat-ending number '1.' in braces: Arial Bold.",
+      "endingNumberSize": 11.25,
+      "_refSize": "Circled reference number.",
+      "refSize": 17.5,
+      "_meterSize": "Stacked meter digits (an image in the files). (verify)",
+      "meterSize": 11.25
     },
     "lyric": {
-      "size": 16,
-      "_asideSize": "'(thanks to you)' asides: 12 pt.",
-      "asideSize": 12
+      "_size": "Checklist: lyrics 20 pt; backup-only vocals 16 pt (their style is still open).",
+      "size": 20,
+      "asideSize": 16
     },
     "note": {
-      "_size": "'Repeat ' Arial 12 then the section name Arial Bold 16 in its color.",
-      "size": 12,
-      "sectionSize": 16
+      "_size": "Lyric Format: the 'Repeat' word 16 pt; the section name bold in its color, like the chords.",
+      "size": 16,
+      "sectionSize": 20
     },
     "spacing": {
-      "_groupGap": "Minimum gap between two chord-line groups: one 16 pt space.",
-      "groupGap": 4.45,
+      "_groupGap": "Minimum gap between two chord-line groups: one space.",
+      "groupGap": 5.5625,
       "_itemGap": "Gap between items in a group, except next to bar lines and stops.",
-      "itemGap": 3.3,
-      "_tabOrigin": "Word's default tab stops: every 0.5 inch from the 0.1 inch margin (so 0.6 inch is a stop). Untimed chords past the end of the lyric go on this grid (owner, 2026-11-08).",
-      "tabOrigin": 7.2,
-      "tabStop": 36,
+      "itemGap": 4.125,
+      "_tabStop": "Word's default tab stops, 0.2 in from the left margin (owner, 2026-11-27, following the guide and every sample .docx; was 0.5 in). Untimed chords past the end of the lyric go on this grid. On paper, so it doesn't shrink with the chart.",
+      "tabStop": 14.4,
       "_beforeOffset": "'before' chords (owner, 2026-11-10): the chord touches its syllable and is read first, with its weighted middle on the syllable's start plus this offset. Measured: SUBG |G before 'You' -1.2 pt, So Easy Adim7[2a] before 'gree' +7.6 pt (its A is centered on the start). (verify)",
       "beforeOffset": 0,
       "_afterOffset": "'after' chords: mirrored, weighted middle on the end of the syllable's last letter plus this offset. Measured: So Easy |EbMaj7 after 'dreams' -2.1 pt. (verify)",
       "afterOffset": 0,
-      "_placePad": "Smallest space between a before/after chord (bar lines included) and the neighbouring syllable's ink. The lyric opens up (with a hyphen inside a word) to keep it. So Easy 'a - gree' leaves 6 pt with the hyphen in it. (verify)",
-      "placePad": 2,
-      "_beforeWordOverlap": "Between separate words, a 'before' chord's core letters (root, flat/sharp, minor m) may reach this far back over the end of the previous word, and an 'after' chord only keeps its core clear of the next word (its extension may hang over it). Inside a word the whole chord keeps placePad. Measured: SUBG E(m)5 before 'gone' overlaps 'been' by 4.0 pt; So Easy EbMaj7 after 'dreams': core 7.2 pt clear of '(dreams', 'Maj7' over it. (verify)",
-      "beforeWordOverlap": 4,
-      "_beatWidth": "Rhythm spacing: points per beat for timed chords and syllables (owner, 2026-11-09). A beat sits at the middle of its syllable and the weighted middle of its chord; points are pushed right when text would collide, and later points keep their proportional distance. Measured: lyric entries at about 26 pt (beat 2), 50.4 pt (beat 3), 79 pt (beat 4), 11.6-16 pt (beat 1&) in Since U Been Gone, 21.6 / 43.2 pt in American Boy and So Easy; full chord lines run 25-28 pt per beat. Lines that don't fit flex this down first (see fitLine). (verify)",
-      "beatWidth": 25.2,
+      "_placePad": "Smallest space between a before/after chord (bar lines included) and the neighbouring syllable's ink. 2 pt at 16 pt. (verify)",
+      "placePad": 2.5,
+      "_beforeWordOverlap": "Between separate words, a 'before' chord's core letters may reach this far back over the end of the previous word; an 'after' chord only keeps its core clear of the next word. Measured 4 pt at 16 pt (SUBG E(m)5 before 'gone'). (verify)",
+      "beforeWordOverlap": 5,
+      "_beatWidth": "Rhythm spacing: points per beat for timed chords and syllables (owner, 2026-11-09). Measured about 25.2 pt per beat at 16 pt (Since U Been Gone). Lines that don't fit flex this down first (see fitLine). (verify)",
+      "beatWidth": 31.5,
       "_hyphenPad": "Space on each side of the hyphen in a word split by a gap ('start - ed').",
-      "hyphenPad": 1
+      "hyphenPad": 1.25
     },
     "_narrowScale": "Arial Narrow is about 82% of Arial's width (measured 0.81-0.82). Lines are compressed down to this before they wrap.",
     "narrowScale": 0.82
@@ -267,7 +265,7 @@
       "continuedBaseline": 10
     },
     "legend": {
-      "_note": "The printed Music Legend. Which entries print, and their order, is checked against the registry (src/legend/registry.ts): every entry id must be a confirmed registry entry, and every confirmed entry must print. Markup: <r> red, <g> green, <b> bold, <i> italic, <sup> superscript, <big> 10 pt instead of 9; \\n starts a new line.",
+      "_note": "The printed Music Legend: markup for every confirmed registry entry (src/legend/registry.ts); a cover prints only those its chart uses (_selection). Markup: <r> red, <g> green, <b> bold, <i> italic, <sup> superscript, <big> 10 pt instead of 9; \\n starts a new line.",
       "colors": { "red": "#FF0000", "green": "#6AA84F", "blue": "#0000FF", "text": "#000000", "rule": "#404040" },
       "footnoteSize": 10,
       "footnoteLineHeight": 11.6,
@@ -308,8 +306,30 @@
           "text": "<big>- stop and hold</big> (When multiple beats are shown <sup>(<r>#,#</r>)</sup> more than one hit is required.)" },
         { "id": "repeat", "symbol": "<b><r>:      :</r></b>", "symbolSize": 12, "text": "- repeat passage between two colons" },
         { "id": "dstrn", "symbol": "<i><r>dstrn</r></i>", "symbolSize": 12, "text": "- distortion" },
-        { "id": "vamp", "symbol": "<r>Vamp</r>", "symbolSize": 11, "text": "- passage of music played as many times as needed" }
-      ]
+        { "id": "vamp", "symbol": "<r>Vamp</r>", "symbolSize": 11, "text": "- passage of music played as many times as needed" },
+        { "id": "doubleTime", "symbol": "<b><r>2T</r></b>", "symbolSize": 12, "text": "- Double Time" },
+        { "id": "add", "symbol": "<b><r>+inst</r></b>", "symbolSize": 10, "text": "- instrument that comes in" },
+        { "id": "remove", "symbol": "<b><r>-inst</r></b>", "symbolSize": 10, "text": "- instrument that is removed" },
+        { "id": "nc", "symbol": "<b><r>NC</r></b>", "symbolSize": 11, "text": "- no chords" },
+        { "id": "simile", "symbol": "<i><r>simile</r></i>", "symbolSize": 10, "text": "- play the passage like the previous one" },
+        { "id": "ritard", "symbol": "<i><r>ritard</r></i>", "symbolSize": 10, "text": "- to gradually become slower" },
+        { "id": "aTempo", "symbol": "<i><r>a tempo</r></i>", "symbolSize": 9, "text": "- resume tempo" },
+        { "id": "accel", "symbol": "<i><r>accel</r></i>", "symbolSize": 10, "text": "- accelerando" },
+        { "id": "freely", "symbol": "<i><r>freely</r></i>", "symbolSize": 10, "text": "- play loosely" },
+        { "id": "cresc", "symbol": "<i><r>cresc</r></i>", "symbolSize": 10, "text": "- crescendo" },
+        { "id": "oct", "symbol": "<i><r>oct</r></i>", "symbolSize": 10, "text": "- octave" },
+        { "id": "rasg", "symbol": "<i><r>rasg</r></i>", "symbolSize": 10, "text": "- rasgueado, guitar strumming associated with Flamenco" },
+        { "id": "nthTime", "symbol": "<r>nth time</r>", "symbolSize": 9, "text": "- on that “n<sup>th</sup>” passage" },
+        { "id": "times", "symbol": "<r>#x</r>", "symbolSize": 11, "text": "- play number, “<r>#</r>”, of times" },
+        { "id": "meter", "symbol": "<r>#/#</r>", "symbolSize": 11, "text": "- change in time signature" },
+        { "id": "fermata", "symbol": "@fermata", "symbolSize": 14, "text": "- (Fermata) hold or pause" },
+        { "id": "arrowUp", "symbol": "<r>↑</r>", "symbolSize": 12, "text": "- octave higher" },
+        { "id": "arrowDown", "symbol": "<r>↓</r>", "symbolSize": 12, "text": "- octave lower" }
+      ],
+      "_instruments": "Instruments the chart uses, one line each after the entries: the abbreviation (bold red) and its meaning from legend.instruments.",
+      "instrumentSymbolSize": 10,
+      "_selection": "Owner, 2026-11-27: the cover's Legend lists only the marks the chart uses, in the order above (src/legend/used.ts). Footnotes in alwaysFootnotes always print; the others ('**' gray chords, '***' backup vocals) only when used.",
+      "alwaysFootnotes": ["beat"]
     },
     "footer": {
       "_note": "'Musiciansclub.com' (Calibri Italic 11, link blue, underlined) and the date (Calibri 11). Not centered on the page in three of the four templates. (verify)",
@@ -332,7 +352,7 @@
     "_gapBelow": "Space between the bottom of the notation and the next row, pt.",
     "gapBelow": 4,
     "_instrumentSize": "Instrument label ('Lead') before the first chord name: small italic, like the snippets' 'Lead'.",
-    "instrumentSize": 7,
+    "instrumentSize": 8.75,
     "defaultStaves": "tab",
     "_placeholderHeight": "Height of the dashed box shown when a notation block can't be drawn and has no fallback image.",
     "placeholderHeight": 40
@@ -376,9 +396,9 @@
     ],
     "_repeatWord": "Word that starts a 'Repeat Chorus' line.",
     "repeatWord": "Repeat",
-    "_endBars": "Lyric Format guide (2020): Intro and Break captions get end bars; Verse, Chorus and Refrain do not. Recorded only: not applied yet, waiting on the owner's look decision (OPEN-QUESTIONS D1).",
+    "_endBars": "Lyric Format guide (2020), applied (owner, 2026-11-27): the last line of an Intro or Break closes its last bar with a bar line (before trailing notes like '(4x)') when it doesn't already end with one or with a stop. Drawn only; the chart data is unchanged. Verse, Chorus and Refrain get none.",
     "endBarTypes": ["intro", "break"],
-    "_sameChordsRef": "Lyric Format guide: a section that points to another section's chords ('Use chords of Verse') prints that section name bold, no color change (unlike 'Repeat Chorus'). Recorded only: not applied yet.",
+    "_sameChordsRef": "Lyric Format guide: a section that points to another section's chords ('Use chords of Verse') prints that section name bold, no color change (unlike 'Repeat Chorus'). Not applied: open question (the one sample, Awitin Mo At Isasayaw Ko, prints it all plain red).",
     "sameChordsRefStyle": { "bold": true, "colored": false }
   },
 
@@ -401,8 +421,8 @@
     "instrumentOps": { "+": "add", "-": "remove", "⊕": "only", "⊗": "except" },
     "_instrumentJoin": "Several instruments in one mark, e.g. '(+Bss/Drm)'.",
     "instrumentJoin": "/",
-    "_instrumentsLegacy": "Spellings seen in older charts that differ from the Legend (Legend: Orgn, Snth, EPno). Still read; the Legend list is legend.instruments.",
-    "instrumentsLegacy": ["Org", "Synth", "E. Piano"],
+    "_instrumentsLegacy": "Spellings seen in older charts that differ from the Legend, and the Legend abbreviation each one means. Still read; the cover Legend gives them the Legend's meaning.",
+    "instrumentsLegacy": { "Org": "Orgn", "Synth": "Snth", "E. Piano": "EPno" },
     "_directions": "Direction words. parenDirections print in parentheses ('(simile)'); wordDirections print bare ('Vamp'). The Legend (2026-11-27) adds 2T, a tempo, accel, freely, cresc, oct and rasg; how these new ones print is a first guess, styled like their neighbours in today's charts (verify).",
     "directions": ["simile", "ritard", "NC", "dstrn", "Vamp", "1/2T", "2T", "a tempo", "accel", "freely", "cresc", "oct", "rasg"],
     "parenDirections": ["NC", "simile", "ritard", "a tempo", "accel", "freely", "cresc", "oct", "rasg"],
@@ -426,6 +446,9 @@
 
   "import": {
     "_note": "How the legacy Word-made PDFs encode charts, for the PDF importer. These describe the old files, so they stay put when the drawing rules above change.",
+    "_content": "Where music starts and ends in the legacy charts (0.6 in, and 0.1 in from the right edge).",
+    "contentLeft": 43.2,
+    "contentRight": 604.8,
     "_lyricColors": "Gray lyric text (and gray 'no bass' chords).",
     "lyricColors": ["#808080", "#7F7F7F"],
     "colorTolerance": 24,

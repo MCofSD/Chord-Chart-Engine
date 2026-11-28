@@ -206,7 +206,7 @@ describe("pagination: whole sections, squished to stay on 2 pages (owner, 2026-1
   const labelPage = (pages: string[], label: string) => pages.findIndex((p) => p.includes(`>${label}</text>`));
 
   it("leaves a chart that fits alone", () => {
-    const r = renderChart(chartOf(4));
+    const r = renderChart(chartOf(3));
     expect(r.pages.length).toBe(1);
     expect(r.warnings.join()).not.toMatch(/tightened/);
   });

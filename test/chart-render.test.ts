@@ -22,14 +22,17 @@ describe("renderChart", () => {
     expect(a.pages[0]).not.toMatch(/baseline-shift|<tspan|foreignObject/);
   });
 
-  it("prints the header on page 1: date, uppercase title with artist and year, key and BPM", () => {
+  it("prints the header on page 1 in Arial: date, uppercase title with artist and year, BPM (the key only when transposed)", () => {
     const svg = renderChart(chart([section("verse", "Verse")])).pages[0]!;
     const t = texts(svg).map((x) => x.text);
-    expect(t).toEqual(expect.arrayContaining(["11/8/2026", "RIVER ROAD", " (Test Band, 2026)", "(Key of Eb, BPM=96)"]));
-    // Title block centered on the header's center tab (295.3 pt), not the page center.
-    const title = texts(svg).find((x) => x.text === "RIVER ROAD")!;
-    const w = textWidth("RIVER ROAD", 18, "calibriBold") + textWidth(" (Test Band, 2026)", 14, "calibri");
-    expect(Number(attr(title.attrs, "x"))).toBeCloseTo(CHART.header.titleCenter - w / 2, 1);
+    expect(t).toEqual(expect.arrayContaining(["11/8/2026", "RIVER ROAD", " (Test Band, 2026)", "(BPM=96)"]));
+    // Title block centered on the page (Lyric Format guide), in a translated group.
+    const H = CHART.header;
+    const w = textWidth("RIVER ROAD", H.titleSize, "arialBold") + textWidth(" (Test Band, 2026)", H.artistSize, "arial");
+    const g = /<g transform="translate\(([\d.]+) 0\)"><text[^>]*>RIVER ROAD</.exec(svg);
+    expect(Number(g![1])).toBeCloseTo((CHART.page.width - w) / 2, 1);
+    const transposed = renderChart({ ...chart([section("verse", "Verse")]), meta: { ...chart([]).meta, originalKey: "C" } }).pages[0]!;
+    expect(texts(transposed).map((x) => x.text)).toContain("(Key of Eb, BPM=96)");
   });
 
   const repeat = (ref: { section: Section["type"]; text: string; label?: string }): Section => ({
@@ -72,7 +75,7 @@ describe("renderChart", () => {
     const svg = r.pages[0]!;
     expect(["Verse", "Bridge", "Chorus"].map((s) => labelFill(svg, s))).toEqual([BLUE, GREEN, PURPLE]);
     // The Repeat line uses the same color for each name.
-    const noteFill = (s: string) => attr(texts(svg).find((x) => x.text === s && x.attrs.includes('font-size="16"') && x.attrs.includes("700"))!.attrs, "fill");
+    const noteFill = (s: string) => attr(texts(svg).find((x) => x.text === s && x.attrs.includes(`font-size="${CHART.note.sectionSize}"`) && x.attrs.includes("700"))!.attrs, "fill");
     expect(["Verse", "Bridge", "Chorus"].map(noteFill)).toEqual([BLUE, GREEN, PURPLE]);
     expect(r.warnings).toEqual([]);
   });
@@ -81,7 +84,7 @@ describe("renderChart", () => {
     const twice = renderChart(chart([section("chorus", "Chorus"), repeat({ section: "chorus", text: "Chorus" }), repeat({ section: "chorus", text: "Chorus" })]));
     expect(labelFill(twice.pages[0]!, "Chorus")).toBe(BLUE);
     expect([BROWN, ORANGE, VIOLET]).toEqual(["#A52A2A", "#CC6600", "#C71585"]);
-    const labels = ["Intro", "Verse", "Bridge", "Solo", "Interlude", "Tag", "Outro"];
+    const labels = ["Intro", "Verse", "Bridge", "Solo", "Inst", "Tag", "Outro"];
     const seven = labels.map((l) => section("other", l, 1));
     const refs = seven.map((s) => repeat({ section: "other", text: s.label, label: s.label }));
     const six = renderChart(chart([...seven.slice(0, 6), ...refs.slice(0, 6)]));
@@ -143,9 +146,9 @@ describe("renderChart", () => {
     expect(svg).toMatch(/<path [^>]*fill="#EE0000"/); // circled plus outline
   });
 
-  it("prints 'Repeat Chorus' notes with the section name in its color, Arial Bold 16", () => {
+  it("prints 'Repeat Chorus' notes with the section name in its color, Arial Bold at the chord size", () => {
     const svg = renderChart(chart([section("chorus", "Chorus"), repeat({ section: "chorus", text: "Chorus" })])).pages[0]!;
-    const name = texts(svg).find((x) => x.text === "Chorus" && x.attrs.includes('font-size="16"'))!;
+    const name = texts(svg).find((x) => x.text === "Chorus" && x.attrs.includes(`font-size="${CHART.note.sectionSize}"`))!;
     expect(attr(name.attrs, "fill")).toBe(BLUE);
     expect(name.attrs).toContain('font-weight="700"');
   });

@@ -17,14 +17,21 @@ const meta = (m: Partial<ChartMeta>): ChartMeta => ({ title: "T", artist: "A", k
 
 describe("header block", () => {
   it("prints key, mode, tuning, capo, feel, meter and BPM in the rules' order", () => {
-    expect(headerInfo(meta({ key: "Eb", mode: "Bb Mixolydian", capo: 1, feel: "Swing", bpm: 125 }))).toBe("Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125");
-    expect(headerInfo(meta({ key: "D", tuning: "Drop D Tuning", bpm: 72 }))).toBe("Key of D, Drop D Tuning, BPM=72");
-    expect(headerInfo(meta({ key: "G", meter: { top: 6, bottom: 8 }, bpm: 90 }))).toBe("Key of G, 6/8, BPM=90");
+    // Transposed charts (originalKey differs) print the key; owner 2026-11-27.
+    expect(headerInfo(meta({ key: "Eb", originalKey: "D", mode: "Bb Mixolydian", capo: 1, feel: "Swing", bpm: 125 }))).toBe("Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125");
+    expect(headerInfo(meta({ key: "D", originalKey: "E", tuning: "Drop D Tuning", bpm: 72 }))).toBe("Key of D, Drop D Tuning, BPM=72");
+    expect(headerInfo(meta({ key: "G", originalKey: "A", meter: { top: 6, bottom: 8 }, bpm: 90 }))).toBe("Key of G, 6/8 Time, BPM=90");
+  });
+
+  it("prints the key only when transposed", () => {
+    expect(headerInfo(meta({ key: "Eb", mode: "Bb Mixolydian", capo: 1, bpm: 125 }))).toBe("Capo on 1, BPM=125");
+    expect(headerInfo(meta({ key: "G", originalKey: "G", bpm: 90 }))).toBe("BPM=90");
+    expect(headerInfo(meta({ key: "A", originalKey: "G", bpm: 90 }))).toBe("Key of A, BPM=90");
   });
 
   it("leaves out a 4/4 meter, unset fields and an empty key", () => {
-    expect(headerInfo(meta({ key: "G", meter: { top: 4, bottom: 4 }, bpm: 131 }))).toBe("Key of G, BPM=131");
-    expect(headerInfo(meta({ key: "", bpm: 80 }))).toBe("BPM=80");
+    expect(headerInfo(meta({ key: "G", originalKey: "F", meter: { top: 4, bottom: 4 }, bpm: 131 }))).toBe("Key of G, BPM=131");
+    expect(headerInfo(meta({ key: "", originalKey: "G", bpm: 80 }))).toBe("BPM=80");
   });
 
   it("reads the same fields back from an imported header", () => {
@@ -68,11 +75,13 @@ describe("full Music Legend", () => {
     expect(bad.problems.map((p) => p.message)).toEqual([expect.stringContaining('"Kazoo" is not an instrument in the Music Legend')]);
   });
 
-  it("confirms the marks the Legend defines, and keeps the cover's entries marked", () => {
+  it("confirms the marks the Legend defines, and has cover markup for each printable one", () => {
     const ids = new Set(LEGEND.filter((e) => e.confirmed).map((e) => e.id));
-    for (const id of ["add", "remove", "nc", "simile", "ritard", "times", "meter", "arrowUp", "arrowDown", "fermata", "doubleTime", "aTempo", "accel", "freely", "cresc", "oct", "rasg", "nthTime"]) expect(ids).toContain(id);
-    const printed = new Set([...RULES.cover.legend.footnotes, ...RULES.cover.legend.entries].map((e) => e.id));
-    expect(new Set(LEGEND.filter((e) => e.onCover).map((e) => e.id))).toEqual(printed);
+    const marks = ["add", "remove", "nc", "simile", "ritard", "times", "meter", "arrowUp", "arrowDown", "fermata", "doubleTime", "aTempo", "accel", "freely", "cresc", "oct", "rasg", "nthTime"];
+    for (const id of marks) expect(ids).toContain(id);
+    const printable = new Set([...RULES.cover.legend.footnotes, ...RULES.cover.legend.entries].map((e) => e.id));
+    for (const id of printable) expect(ids).toContain(id);
+    for (const id of marks) expect(printable).toContain(id);
   });
 
   it("reads and writes the new marks in the text format", () => {

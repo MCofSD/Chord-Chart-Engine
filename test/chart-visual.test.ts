@@ -9,12 +9,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as mupdf from "mupdf";
-import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { Resvg } from "@resvg/resvg-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { renderChart } from "../src/chart/render.js";
 import { CHART } from "../src/chart/tokens.js";
+import { frameFor } from "../src/chart/frame.js";
 import type { Chart } from "../src/model/chart.js";
 
 const PDF = "samples/Since U Been Gone - Kelly Clarkson (2004).pdf";
@@ -23,8 +23,13 @@ const FONTS = [
   "assets/fonts/Arimo_400Regular.ttf", "assets/fonts/Arimo_700Bold.ttf", "assets/fonts/Arimo_400Regular_Italic.ttf",
   "assets/fonts/Carlito_400Regular.ttf", "assets/fonts/Carlito_700Bold.ttf",
 ];
-/** Max share of inked header pixels that may differ. Measured 8.35%: Carlito vs Calibri glyph shapes. See NOTES.md. */
-const MAX_HEADER_INK_RATIO = 0.1;
+/**
+ * The originals are the tablet version (0.1 in margins) at 16 pt (scale 0.8).
+ * The header is now Arial at the guide's sizes (owner, 2026-11-27), so it is
+ * no longer compared with the original's Calibri header.
+ */
+const OPTS = { profile: "tablet", scale: 0.8 } as const;
+const FRAME = frameFor(OPTS.profile, OPTS.scale);
 
 const FIXTURE = "test/fixtures/charts/subg-chorus.json";
 /**
@@ -41,7 +46,7 @@ let ourTexts: { x: number; y: number; size: number; text: string }[] = [];
 
 function load(): void {
   const chart: Chart = JSON.parse(readFileSync(FIXTURE, "utf8"));
-  ours = renderChart(chart).pages[0]!;
+  ours = renderChart(chart, OPTS).pages[0]!;
   page = mupdf.Document.openDocument(readFileSync(PDF), "application/pdf").loadPage(0);
   page.toStructuredText("preserve-whitespace").walk({
     onChar(ch: string, origin: [number, number], _f: unknown, size: number) { pdfGlyphs.push({ ch, x: origin[0], y: origin[1], size }); },
@@ -78,22 +83,16 @@ const report: string[] = [];
 describe.skipIf(!HAVE_FILES)("chart vs. original PDF (Since U Been Gone, chorus excerpt)", () => {
   beforeAll(load);
 
-  it("header positions match within 1 pt", () => {
-    const H = CHART.header.baseline;
-    expect(ourX("10/24/2026")).toBeCloseTo(pdfWordX("10/24/2026", H), 0);
-    const dTitle = ourX("SINCE U BEEN GONE") - pdfWordX("SINCE U BEEN GONE", H);
-    const dKey = ourX("(Key of G, BPM=131)") - pdfWordX("(Key of G", H);
-    report.push(`header: title x off by ${dTitle.toFixed(2)} pt, key x off by ${dKey.toFixed(2)} pt`);
-    expect(Math.abs(dTitle)).toBeLessThan(1);
-    expect(Math.abs(dKey)).toBeLessThan(1);
+  it("puts the date at the left margin, like the original", () => {
+    expect(ourX("10/24/2026")).toBeCloseTo(pdfWordX("10/24/2026", 17.2), 0);
   });
 
   it("spaces the chorus rows at the rules' row height, with the measured padding to the rules", () => {
     // Original: chorus rule at 510.4, rows at 527.0 + 18.4k, closing rule at 666.1. Rows are now
     // 20 pt when there is room (owner, 2026-11-09: max row height), so the rhythm is checked against the rules.
     const rules = [...ours.matchAll(new RegExp(`<rect x="[\\d.]+" y="([\\d.]+)"[^>]*fill="${CHART.colors.rule}"`, "g"))].map((m) => +m[1]!);
-    // Chorus rows only (the fixture's "Repeat Chorus" line follows the closing rule).
-    const ourBaselines = [...new Set(ourTexts.filter((t) => t.size === 16 && t.y > 30 && t.y < rules[1]!).map((t) => t.y))].sort((a, b) => a - b);
+    // Chorus rows only (the fixture's "Repeat Chorus" line follows the closing rule). Body units: page points / 0.8.
+    const ourBaselines = [...new Set(ourTexts.filter((t) => t.size === CHART.lyric.size && t.y > FRAME.firstY && t.y < rules[1]!).map((t) => t.y))].sort((a, b) => a - b);
     expect(ourBaselines).toHaveLength(8);
     expect(ourBaselines[0]! - rules[0]!).toBeCloseTo(CHART.section.padTop + CHART.row.baseline, 1);
     ourBaselines.forEach((y, i) => expect(y - ourBaselines[0]!).toBeCloseTo(i * CHART.row.height, 1));
@@ -103,20 +102,7 @@ describe.skipIf(!HAVE_FILES)("chart vs. original PDF (Since U Been Gone, chorus 
   it("colors the Chorus label because a Repeat Chorus follows (blue: the only repeated section)", () => {
     // The original prints it green (colors were by type then); the priority rule makes the first repeated section blue.
     // The 9 pt label in the left column, not the "Chorus" inside the note line.
-    expect(ours).toMatch(new RegExp(`<text x="${CHART.section.labelX}" [^>]*font-size="${CHART.section.labelSize}"[^>]*fill="${CHART.repeatColors[0]}">Chorus</text>`));
-  });
-
-  it(`header strip pixels differ by at most ${MAX_HEADER_INK_RATIO * 100}% of ink`, () => {
-    const a = crop(rasterOriginal(), 0, 24), b = crop(rasterOurs(), 0, 24);
-    const diff = new PNG({ width: a.width, height: a.height });
-    const mismatched = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
-    let ink = 0;
-    for (let i = 0; i < a.data.length; i += 4) if (a.data[i]! < 245 || b.data[i]! < 245) ink++;
-    const ratio = mismatched / ink;
-    report.push(`header strip: ${mismatched} px differ = ${(ratio * 100).toFixed(2)}% of ink`);
-    mkdirSync("test/output", { recursive: true });
-    writeFileSync("test/output/chart-header-diff.png", PNG.sync.write(diff));
-    expect(ratio).toBeLessThanOrEqual(MAX_HEADER_INK_RATIO);
+    expect(ours).toMatch(new RegExp(`<text x="${FRAME.labelX}" [^>]*font-size="${CHART.section.labelSize}"[^>]*fill="${CHART.repeatColors[0]}">Chorus</text>`));
   });
 
   it("writes side-by-side images of the chorus for review", () => {

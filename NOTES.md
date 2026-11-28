@@ -328,9 +328,43 @@ The owner added the club's style documents and new themed samples to `samples/`.
 - **Instruments**: the Legend's 37 abbreviations are data in `rules legend.instruments`; the older spellings Org, Synth and E. Piano are still read (`symbols.instrumentsLegacy`). The importer and the text format flag any other name.
 - **New marks**: directions 2T, a tempo, accel, freely, cresc, oct, rasg; the up arrow (octave higher); the fermata (red, Noto Music outline). How the new words print is a first guess, styled like their neighbours: tempo and expression words as "(simile)", 2T like 1/2T (`symbols.parenDirections`, `wordDirections`, `italicDirections`; verify). Text format: `2T`, `(a tempo)`, `↑`, `(fermata)` or `𝄐`.
 - **Header block**: fields seen in the samples, built in the rules' order (`render.header.info`): `(Key of Eb [Bb Mixolydian], Drop D Tuning, Capo on 1, Swing, 6/8, BPM=125)`. New meta fields `mode`, `capo`, `feel`; `tuning` now also prints in the chart header. The meter prints only when it is not 4/4 (guide). An empty key prints no "Key of" on the chart or the cover. The importer reads these fields, including the mismatched bracket in "Key of Eb (F Dorian]".
-- **Recorded, not applied** (they change the look): end bars on Intro and Break only (`sections.endBarTypes`), bold uncolored "use chords of" references (`sections.sameChordsRefStyle`), the file name pattern (`files.name`).
+- **Recorded, not applied** at first (they change the look): end bars on Intro and Break only, bold uncolored "use chords of" references, the file name pattern (`files.name`). Superseded by the decisions below: end bars are on; "use chords of" is open (D3).
 - Every existing chart and cover renders byte for byte the same, and the importer gives the same output on the five sample PDFs.
 
 ## Waiting on the owner
 
 The guide and the recent charts differ in sizes, margins and fitting; each item is listed in OPEN-QUESTIONS.md (D1) for a decision. The watermark comes later (owner). Number charts (the "Sample No Key" chart) are an open question.
+
+# Decisions (owner, 2026-11-27)
+
+The owner went through the open questions and decided the guide-vs-recent-charts list (OPEN-QUESTIONS D1). Implemented:
+
+- **Sizes: the Checklist's set is the ideal.** Chords and lyrics 20 pt, flats and sharps 16, slash bass 18 (its flat/sharp 14), notes and backup-only vocals 16. Sizes the guide doesn't give are the 16 pt measurements x 1.25 (V15). Rules: `render.*`.
+- **One size per chart, 20 pt down to 16 pt** (for now; D6). The fitting order is: squeeze vertical spacing, then shrink the whole chart in 5% steps (`render.scale`), then narrow lines to 82%, then wrap. A chart uses the largest size at which every line fits without narrowing or wrapping and the chart fits 2 pages. A line that needs narrowing even at 16 pt doesn't hold the chart back. The body is drawn at the 20 pt set inside `<g transform="scale(s)">` on a frame enlarged by 1/s (`src/chart/frame.ts`). The header and footer keep their size. Notation and snippet images keep their physical size; a snippet wider than the content is scaled down to fit. `renderChart` reports the size used, and warns when it is under 20 pt.
+- **Print and tablet versions** (`render.page.profiles`). Print has 0.25 in margins all round; tablet has 0.1 in sides and 0 top and bottom (the recent charts' geometry). Positions come from the margins plus measured offsets (`render.page.frame`). `render-chart` writes `<name>.pdf` (print) and `<name>-tablet.pdf`. The editor has a Page switch. The importer's comparison uses tablet.
+- **Music starts 0.5 in after the margin** (recent charts, not the guide's 1 in).
+- **Header in Arial at the guide's sizes.** The title is bold, 20 pt (verify). The artist and year are 16 pt, the info block 16 pt, the date 10 pt. The title is centered on the page and moves off center to stay clear of the date and the info block. It narrows only when even that isn't enough.
+- **Key only when transposed** (`render.header.info.keyWhen`). The key prints when `originalKey` is set and differs from `key`. The cover still says "(Key of G, Original)".
+- **Meter spelled out before BPM**: "(Key of A, 6/8 Time, BPM=90)", only when not 4/4.
+- **End bars on Intro and Break.** The last line of the section closes its last bar with a bar line, before trailing notes like "(4x)", unless it already ends with a bar line or a stop. This is drawn only; the data is unchanged.
+- **Tab grid 0.2 in** from the left margin (was 0.5 in), as in every sample .docx.
+- **New Legend words** (a tempo, accel, freely, cresc, oct, rasg) print like "(simile)"; 2T prints like 1/2T.
+- **Cover Legend lists only the marks the chart uses** (`src/legend/used.ts`), then the instruments it uses with their meanings. The "*" footnote always prints; "**" prints only with gray chords, "***" only with backup vocals. Every confirmed mark has markup in `cover.legend.entries`. Older instrument spellings (Org, Synth, E. Piano) take the Legend's meaning (`symbols.instrumentsLegacy`).
+- **Date: last-saved.** The editor's Save and Save as JSON set the Date line to today. `render-chart` uses the JSON's modified date when the chart has none.
+- **The logo stays public.**
+- **Number charts: yes, later** (Q19).
+
+## Deviations from the guide (owner asked to keep these noted)
+
+- **Music column** 0.5 in after the margin, not the guide's 1 in hanging indent.
+- **Section captions** scale with the chart (11.25 pt at 20 pt, 9 pt at 16 pt), not 14 pt, so they fit the 0.5 in column. A caption still too wide is narrowed to fit (down to 82%), with a warning past that; short labels like "1st Ver" and "Ref 1" are expected.
+- **Tablet version** uses the recent charts' 0.1 in sides and no top or bottom margin; the guide's 0.25 in is the print version.
+- **Header** keeps its size when the chart shrinks; the guide only says to shrink fonts proportionally.
+- **Repeat colors**: six (blue, green, purple, brown, burnt orange, violet red; owner 2026-11-08 and 2026-11-15) where the guide lists four.
+- **Arrows** print blue as in the recent charts; the Legend shows red (open, D5).
+- **Backup-only vocals** stay in parentheses, not brackets (open, D2).
+- **Footer** stays Calibri 11 ("Page X of Y"); the guide doesn't give its font.
+
+## Effect on today's sample charts
+
+With the print version, the imported sample charts mostly come out at 16 pt (80%): A Dios Le Pido, American Boy, Since U Been Gone, So Easy, and Awitin Mo At Isasayaw Ko. At 20 pt their long lines would narrow, or they would run past 2 pages. American Boy is 4 pages in print and 3 in tablet; it was 3 before. The demo chart stays at 20 pt.

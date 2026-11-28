@@ -43,7 +43,8 @@ const { chart, review, assets } = importChartPdf(bytes, { fileName, ...(language
 for (const a of assets) writeFileSync(join(outDir, a.name), PNG.sync.write(a.png));
 writeFileSync(join(outDir, `${name}.json`), JSON.stringify(chart, null, 2) + "\n");
 
-const { pages, warnings } = renderChart(chart, { notation: notationFrom(outDir) });
+// The originals are the tablet version (0.1 in margins), so the comparison uses it.
+const { pages, warnings } = renderChart(chart, { notation: notationFrom(outDir), profile: "tablet" });
 pages.forEach((svg, i) => writeFileSync(join(outDir, `${name}-p${i + 1}.svg`), svg));
 writePagePngs(pages, outDir, outDir, name);
 writePdf(pages, outDir, join(outDir, `${name}.pdf`));

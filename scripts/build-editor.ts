@@ -163,6 +163,7 @@ details td{padding:2px 10px 2px 0;vertical-align:top}
 <button type="button" id="save">Save</button>
 <button type="button" id="save-json" title="Save the Song Chart as JSON, the file the importer and renderer use">Save as JSON</button>
 <label class="follow"><input type="checkbox" id="follow" checked> Chords follow their syllables</label>
+<label class="follow">Page <select id="profile" title="Print keeps 0.25 in margins; Tablet uses 0.1 in"><option value="print">Print</option><option value="tablet">Tablet</option></select></label>
 <button type="button" id="print" class="primary">Print / Save as PDF</button>
 <input type="file" id="open-input" accept=".txt,.json" hidden>
 <input type="file" id="files-input" accept=".png,.jpg,.jpeg,.musicxml,.xml,.mxl" multiple hidden>
@@ -178,7 +179,7 @@ details td{padding:2px 10px 2px 0;vertical-align:top}
 <details>
 <summary>How to write a Song Chart</summary>
 <table>
-<tr><td><code>Title: …</code></td><td>Header lines at the top: Title, Artist, Year, Key, Mode, Original key, Capo, Feel, BPM, Meter, Tuning, Language, Syllables, Date. Mode, Tuning, Capo, Feel and a meter other than 4/4 print in the header block, e.g. (Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125).</td></tr>
+<tr><td><code>Title: …</code></td><td>Header lines at the top: Title, Artist, Year, Key, Mode, Original key, Capo, Feel, BPM, Meter, Tuning, Language, Syllables, Date (set to today when you save). Mode, Tuning, Capo, Feel and a meter other than 4/4 print in the header block, e.g. (Key of Eb [Bb Mixolydian], Capo on 1, Swing, BPM=125).</td></tr>
 <tr><td><code>Syllables: de-di-cat-ed, fire</code></td><td>How this song splits words into sung syllables, where it differs from the automatic split (no hyphen = one syllable). Also set from the menu when you click a word.</td></tr>
 <tr><td><code># 1st Ver</code></td><td>Starts a section. The type comes from the label; add <code>=bridge</code> to set it.</td></tr>
 <tr><td>chord line</td><td>Chords sit over the lyric line below. A chord's letter goes over the syllable it lands on; a bar line just before it.</td></tr>

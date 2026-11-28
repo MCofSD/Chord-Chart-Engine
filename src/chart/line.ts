@@ -46,7 +46,10 @@ const isLetter = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}'�
 /** Punctuation that opens a word ("I, (yeah, ¿qué): it moves with the word when a gap opens before it. */
 const isOpening = (ch: string | undefined) => ch !== undefined && /["“‘(\[¿¡]/.test(ch);
 
-export interface LineOptions {
+/** Tab grid for untimed chords past the lyric (default: the default frame's). */
+interface TabGrid { tabOrigin?: number; tabStop?: number }
+
+export interface LineOptions extends TabGrid {
   left?: number;
   right?: number;
   meter?: Meter;
@@ -158,8 +161,9 @@ export function layoutLine(block: LineBlock, opts: LineOptions = {}): LaidLine {
     while (end < text.length && isLetter(text[end]) && !boundaries.has(end)) end++;
     return (measure(at, end) ?? 0) / 2;
   };
-  /** Next 0.5" tab stop at or after x. */
-  const tabStop = (x: number) => S.tabOrigin + Math.ceil((x - S.tabOrigin - 1e-6) / S.tabStop) * S.tabStop;
+  /** Next tab stop at or after x. */
+  const tabOrigin = opts.tabOrigin ?? S.tabOrigin, tabStep = opts.tabStop ?? S.tabStop;
+  const tabStop = (x: number) => tabOrigin + Math.ceil((x - tabOrigin - 1e-6) / tabStep) * tabStep;
 
   // A lyric mark at character 0 (lyricEntry) means the lyric comes in after
   // the downbeat: the chord in the space before it is drawn first, on its own
@@ -310,7 +314,7 @@ export function layoutLine(block: LineBlock, opts: LineOptions = {}): LaidLine {
   return { chords, lyrics, end, scaleX, warnings };
 }
 
-export interface FitOptions {
+export interface FitOptions extends TabGrid {
   left?: number;
   right?: number;
   meter?: Meter;
@@ -328,17 +332,20 @@ export interface FitOptions {
  * 3. horizontal compression down to Arial Narrow width (82%); 4. wrapping
  * onto more rows at bar lines, with the bars spread evenly over the rows
  * (an odd extra bar goes to the earlier row) and one beat width for all rows
- * so their bars line up. Font sizes never shrink.
+ * so their bars line up. Font size is chosen for the whole chart before
+ * narrowing (renderChart, owner 2026-11-27); fitClean says whether a line
+ * fits without steps 3 and 4.
  */
 export function fitLine(block: LineBlock, opts: FitOptions = {}): LaidLine[] {
   const left = opts.left ?? CHART.content.left;
   const right = opts.right ?? CHART.content.right;
+  const grid = { ...(opts.tabOrigin !== undefined ? { tabOrigin: opts.tabOrigin } : {}), ...(opts.tabStop !== undefined ? { tabStop: opts.tabStop } : {}) };
   const timing = lineTiming(block, opts.meter);
   const lang = { ...(opts.language !== undefined ? { language: opts.language } : {}), ...(opts.syllables ? { syllables: opts.syllables } : {}) };
-  if (opts.axis) return [layoutLine(block, { left, right, axis: opts.axis, timing, ...lang })];
+  if (opts.axis) return [layoutLine(block, { left, right, ...grid, axis: opts.axis, timing, ...lang })];
 
   const full = CHART.spacing.beatWidth;
-  const one = (f: number) => [layoutLine(block, { left, right, beatWidth: full * f, timing, ...lang })];
+  const one = (f: number) => [layoutLine(block, { left, right, ...grid, beatWidth: full * f, timing, ...lang })];
   const f = bestFactor(one, right);
   if (f !== undefined) return one(f);
   const tight = one(0);
@@ -354,7 +361,7 @@ export function fitLine(block: LineBlock, opts: FitOptions = {}): LaidLine[] {
     const starts = evenBarStarts(n, k);
     if (starts.some((b) => !timing.bars[b]!.clean)) continue; // a row must start at a group's bar line
     const rows = splitLine(block, timing, starts);
-    const layRows = (fr: number) => rows.map((r) => offsetChars(layoutLine(r.block, { left, right, meter: r.meter, beatWidth: full * fr, ...lang }), r.offset));
+    const layRows = (fr: number) => rows.map((r) => offsetChars(layoutLine(r.block, { left, right, ...grid, meter: r.meter, beatWidth: full * fr, ...lang }), r.offset));
     const fr = bestFactor(layRows, right);
     if (fr !== undefined) return layRows(fr);
     const tightRows = layRows(0);
@@ -362,6 +369,11 @@ export function fitLine(block: LineBlock, opts: FitOptions = {}): LaidLine[] {
     if (tightRows.every((r) => r.scaleX >= CHART.narrowScale)) return tightRows;
   }
   return fallback;
+}
+
+/** True when a fitted line needed neither narrowing nor wrapping. */
+export function fitClean(rows: LaidLine[]): boolean {
+  return rows.length === 1 && rows[0]!.scaleX >= 1 - 1e-9;
 }
 
 /** A wrapped row's lyric characters, counted from the start of the whole line. */

@@ -121,27 +121,34 @@ describe("layoutLine", () => {
     expect(drawnCharX(laid, at) - drawnCharX(laid, at - 1)).toBeCloseTo(textWidth("(", CHART.lyric.size), 6);
   });
 
-  it("puts chords past the end of the lyric on the 0.5-inch tab grid, in order", () => {
+  it("puts chords past the end of the lyric on the 0.2-inch tab grid, in order", () => {
     const laid = layoutLine(line([{ at: 999, items: [chord("C")] }, { at: 999, items: [chord("D")] }]));
     const stop = (x: number) => ((x - CHART.spacing.tabOrigin) / CHART.spacing.tabStop);
     const [c, d] = laid.chords;
     expect(Number.isInteger(Math.round(stop(c!.x) * 1e6) / 1e6)).toBe(true);
     expect(c!.x).toBeGreaterThanOrEqual(charX(LYRIC.length));
     expect(c!.x - charX(LYRIC.length)).toBeLessThan(CHART.spacing.tabStop);
-    expect(d!.x).toBeCloseTo(c!.x + CHART.spacing.tabStop, 6); // next stop: C is narrower than 0.5"
+    // D: the first stop clear of C (owner, 2026-11-27: 0.2 in grid).
+    expect(Number.isInteger(Math.round(stop(d!.x) * 1e6) / 1e6)).toBe(true);
+    expect(d!.x).toBeGreaterThan(c!.x + textWidth("C", CHART.chord.rootSize));
+    expect(d!.x - CHART.spacing.tabStop).toBeLessThan(c!.x + textWidth("C", CHART.chord.rootSize) + CHART.spacing.groupGap);
   });
 
   it("spaces chord-only bars by time (one 4/4 bar = 4 beat widths)", () => {
     const laid = layoutLine({ kind: "line", lyrics: [], above: [{ at: 0, items: [{ t: "bar" }, { t: "same" }] }, { at: 0, items: [{ t: "bar" }, { t: "same" }] }] });
     // "| -": the "-" marks the beat, so each bar line sits just left of its beat.
     const bar = textWidth("|", CHART.marks.size);
-    expect(laid.chords.map((p) => p.x)).toEqual([CHART.content.left, CHART.content.left + 4 * CHART.spacing.beatWidth]);
+    const xs = laid.chords.map((p) => p.x);
+    expect(xs[0]).toBeCloseTo(CHART.content.left, 6);
+    expect(xs[1]).toBeCloseTo(CHART.content.left + 4 * CHART.spacing.beatWidth, 6);
     expect(bar).toBeGreaterThan(0);
   });
 
   it("keeps untimed chords past the lyric on the tab grid", () => {
     const laid = layoutLine({ kind: "line", lyrics: [], above: [{ at: 0, items: [chord("G")] }, { at: 0, items: [chord("C")] }] });
-    expect(laid.chords[1]!.x).toBeCloseTo(CHART.content.left + CHART.spacing.tabStop, 6);
+    const x = laid.chords[1]!.x, S = CHART.spacing;
+    expect(Number.isInteger(Math.round(((x - S.tabOrigin) / S.tabStop) * 1e6) / 1e6)).toBe(true);
+    expect(x).toBeGreaterThan(CHART.content.left + textWidth("G", CHART.chord.rootSize));
   });
 
   describe("timing: before / after a syllable (owner, 2026-11-10: the chord touches its syllable)", () => {
@@ -292,8 +299,8 @@ describe("layoutLine", () => {
   it("uses the backup-vocal italic and aside sizes", () => {
     const laid = layoutLine({ kind: "line", lyrics: [{ text: "ooh", style: "backup" }, { text: " (yeah)", style: "aside" }], above: [] });
     const [a, b] = laid.lyrics.map((p) => p.runs[0]!);
-    expect(a).toMatchObject({ face: "arialItalic", size: 16 });
-    expect(b).toMatchObject({ face: "arialItalic", size: 12 });
+    expect(a).toMatchObject({ face: "arialItalic", size: CHART.lyric.size });
+    expect(b).toMatchObject({ face: "arialItalic", size: CHART.lyric.asideSize });
   });
 });
 

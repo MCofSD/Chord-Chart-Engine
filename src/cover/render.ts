@@ -12,9 +12,10 @@ import { chartChords, type Chart, type CoverDiagram } from "../model/chart.js";
 import { chordLabel, type ChordName, type Voicing } from "../model/voicing.js";
 import { renderDiagram } from "../diagram/render.js";
 import { LEGEND } from "../legend/registry.js";
-import { RULES } from "../rules/index.js";
+import { legendUsed, type LegendUse } from "../legend/used.js";
+import { RULES, instrumentMeaning } from "../rules/index.js";
 import { esc, fmt, runsToSvg, runsWidth, type Run } from "../chart/runs.js";
-import { CIRCLED_PLUS, CIRCLED_TIMES } from "../text/glyphs.js";
+import { CIRCLED_PLUS, CIRCLED_TIMES, FERMATA } from "../text/glyphs.js";
 import { textWidth, type Face } from "../text/metrics.js";
 import { parseChordName, pickVoicing } from "../voicings/index.js";
 import { solveCover, type CoverLayout, type CoverPageLayout, type Panel } from "./layout.js";
@@ -236,6 +237,7 @@ function symbolSvg(symbol: string, size: number, x: number, baseline: number): s
     return `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(d / 2)}" fill="${LG.colors.blue}"/>` +
       `<text x="${fmt(cx)}" y="${fmt(cy + d * 0.3)}" font-size="${fmt(d * 0.8)}" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">#</text>`;
   }
+  if (symbol === "@fermata") return runsToSvg([{ kind: "glyph", glyph: FERMATA, size, fill: LG.colors.red }], x, baseline).svg;
   if (symbol === "@circledPlus" || symbol === "@circledTimes") {
     return runsToSvg([{ kind: "glyph", glyph: symbol === "@circledPlus" ? CIRCLED_PLUS : CIRCLED_TIMES, size, fill: LG.colors.red }], x, baseline).svg;
   }
@@ -243,21 +245,26 @@ function symbolSvg(symbol: string, size: number, x: number, baseline: number): s
   return runsToSvg(runs, x, baseline).svg;
 }
 
-/** The registry decides what the Legend must say; the rules file says how it reads. */
-function checkLegend(warnings: string[]) {
+/**
+ * The registry decides what a Legend entry means; the rules file says how it
+ * reads. Every printed id must be confirmed, and every mark the chart uses
+ * needs an entry (owner, 2026-11-27: the cover lists only the marks used).
+ */
+function checkLegend(use: LegendUse, warnings: string[]) {
   const confirmed = new Set(LEGEND.filter((e) => e.confirmed).map((e) => e.id));
-  const onCover = new Set(LEGEND.filter((e) => e.onCover).map((e) => e.id));
-  const printed = new Set([...LG.footnotes, ...LG.entries].map((e) => e.id));
-  for (const id of printed) if (!confirmed.has(id)) warnings.push(`cover: Legend entry "${id}" is not a confirmed registry entry`);
-  for (const id of onCover) if (!printed.has(id)) warnings.push(`cover: registry entry "${id}" is missing from the printed Legend`);
+  const printable = new Set([...LG.footnotes, ...LG.entries].map((e) => e.id));
+  for (const id of printable) if (!confirmed.has(id)) warnings.push(`cover: Legend entry "${id}" is not a confirmed registry entry`);
+  for (const id of use.ids) if (id !== "instrument" && !printable.has(id)) warnings.push(`cover: the chart uses "${id}", which has no Legend entry in the rules`);
+  for (const n of use.instruments) if (!instrumentMeaning(n)) warnings.push(`cover: instrument "${n}" is not in the Music Legend; listed without a meaning`);
 }
 
-function legendSvg(p: Panel, warnings: string[]): string {
+function legendSvg(p: Panel, use: LegendUse, warnings: string[]): string {
   let svg = panelSvg(p, "LEGEND:");
   const x = p.x0 + C.panel.padX;
   const right = p.x1 - LG.rightPad;
   let y = p.bodyTop + LG.footnoteFirstBaseline;
-  LG.footnotes.forEach((f, i) => {
+  const always = new Set<string>(LG.alwaysFootnotes);
+  LG.footnotes.filter((f) => always.has(f.id) || use.ids.has(f.id)).forEach((f, i) => {
     if (i > 0) y += LG.footnoteLineHeight + LG.footnoteGap;
     const r = paragraph(tokenize(f.text, { bold: true }, LG.footnoteSize)[0]!, x, right, y, LG.footnoteLineHeight, LG.footnoteIndent, LG.footnoteJustify);
     svg += r.svg;
@@ -266,8 +273,13 @@ function legendSvg(p: Panel, warnings: string[]): string {
   const ruleY = y + LG.ruleGap;
   svg += `<rect x="${fmt(x)}" y="${fmt(ruleY)}" width="${fmt(right - x)}" height="${fmt(LG.ruleWidth)}" fill="${LG.colors.rule}"/>`;
   y = ruleY + LG.firstEntryGap;
-  LG.entries.forEach((e, i) => {
-    const entry = e as { symbol: string; symbolSize?: number; symbolDy?: number; before?: number; text: string };
+  type Entry = { symbol: string; symbolSize?: number; symbolDy?: number; before?: number; text: string };
+  const instrumentEntries: Entry[] = use.instruments.map((n) => {
+    const meaning = instrumentMeaning(n);
+    return { symbol: `<b><r>${n}</r></b>`, symbolSize: LG.instrumentSymbolSize, text: meaning ? `- ${meaning}` : "" };
+  });
+  const entries: Entry[] = [...(LG.entries as Entry[]).filter((e) => use.ids.has((e as unknown as { id: string }).id)), ...instrumentEntries];
+  entries.forEach((entry, i) => {
     y += (i > 0 ? LG.lineHeight + LG.entryGap : 0) + (entry.before ?? 0);
     svg += symbolSvg(entry.symbol, entry.symbolSize ?? LG.textSize, x, y + (entry.symbolDy ?? 0));
     tokenize(entry.text, {}, LG.textSize).forEach((para, k) => {
@@ -303,7 +315,8 @@ const pageSvg = (body: string) =>
 
 export function renderCover(chart: Chart): RenderedCover {
   const warnings: string[] = [];
-  checkLegend(warnings);
+  const use = legendUsed(chart);
+  checkLegend(use, warnings);
   const entries = coverEntries(chart, warnings);
   const layout = solveCover(entries.map((e) => ({ ...(e.note ? { note: true } : {}), ...(e.alternate ? { alternate: true } : {}) })), { tuning: !!chart.meta.tuning });
   warnings.push(...layout.warnings.map((w) => `cover: ${w}`));
@@ -312,7 +325,7 @@ export function renderCover(chart: Chart): RenderedCover {
     if (page.header) body += headerSvg(chart, page.header, warnings);
     if (page.logoY !== undefined) body += logoSvg(page.logoY);
     if (page.chords) body += chordsSvg(chart, page, i, layout, entries);
-    if (page.legend) body += legendSvg(page.legend, warnings);
+    if (page.legend) body += legendSvg(page.legend, use, warnings);
     body += footerSvg(chart, page);
     return pageSvg(body);
   });

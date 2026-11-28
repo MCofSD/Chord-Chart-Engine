@@ -18,4 +18,11 @@ export function sectionTypeOf(label: string): SectionType {
 }
 
 /** Instrument abbreviations the tools accept: the Legend's (legend.instruments), then older spellings (symbols.instrumentsLegacy). */
-export const INSTRUMENTS: readonly string[] = [...Object.keys(rules.legend.instruments), ...rules.symbols.instrumentsLegacy];
+export const INSTRUMENTS: readonly string[] = [...Object.keys(rules.legend.instruments), ...Object.keys(rules.symbols.instrumentsLegacy)];
+
+/** Meaning of an instrument abbreviation from the Legend, following an older spelling to its Legend one. */
+export function instrumentMeaning(abbr: string): string | undefined {
+  const known = rules.legend.instruments as Record<string, string>;
+  const legacy = rules.symbols.instrumentsLegacy as Record<string, string>;
+  return known[abbr] ?? (legacy[abbr] ? known[legacy[abbr]!] : undefined);
+}

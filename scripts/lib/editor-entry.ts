@@ -7,11 +7,12 @@
 import { renderChart } from "../../src/chart/render.js";
 import { renderCover } from "../../src/cover/render.js";
 import { CHART } from "../../src/chart/tokens.js";
+import type { Profile } from "../../src/chart/frame.js";
 import type { Chart, NotationBlock } from "../../src/model/chart.js";
 import { renderNotation, type NotationRender } from "../../src/notation/render.js";
 import { parseChartText, writeChartText, type Problem } from "../../src/text-format/index.js";
 import { lyricText } from "../../src/text-format/canonical.js";
-import { chordAt, deleteNote, deleteSection, editSection, insertRepeat, insertSection, lineStartAt, moveSection, repeatChoices, repeatInfo, sectionInfo, setRepeat, setChordAt, setLineStart, setSyllables, splitOf, type ChordTarget, type EditResult, type Place } from "../../src/text-format/edit.js";
+import { chordAt, deleteNote, deleteSection, editSection, insertRepeat, insertSection, lineStartAt, moveSection, repeatChoices, repeatInfo, sectionInfo, setRepeat, setChordAt, setLineStart, setSyllables, splitOf, stampDate, type ChordTarget, type EditResult, type Place } from "../../src/text-format/edit.js";
 import { SECTION_TYPES } from "../../src/text-format/parse.js";
 import type { SectionType } from "../../src/model/chart.js";
 import { relink } from "../../src/text-format/link.js";
@@ -21,6 +22,9 @@ import demo from "../../test/fixtures/charts/demo.json" with { type: "json" };
 const DRAFT_KEY = "chart-editor:draft";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const text = $<HTMLTextAreaElement>("text");
+/** Page version (owner, 2026-11-27): print (0.25 in margins) or tablet (0.1 in). */
+const profileSel = $<HTMLSelectElement>("profile");
+const PROFILE_KEY = "chart-editor:profile";
 const pagesEl = $("pages");
 const problemsEl = $("problems");
 const statusEl = $("status");
@@ -80,7 +84,7 @@ function render(): void {
   const t0 = performance.now();
   const { chart, problems } = parseChartText(text.value);
   try {
-    const body = renderChart(chart, { notation, annotate: true });
+    const body = renderChart(chart, { notation, annotate: true, profile: profileSel.value as Profile });
     const cover = renderCover(chart);
     const missing = new Set<string>();
     const pages = [...cover.pages, ...body.pages].map((svg) => linkImages(svg, missing));
@@ -169,7 +173,24 @@ async function writeFile(blob: Blob, name: string, type: SaveType, handle?: File
   return undefined;
 }
 
+/** Today as YYYY-MM-DD, in local time. */
+function today(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** The printed date is the last-saved date (owner, 2026-11-27): saving sets the Date line to today. */
+function stampSaveDate(): void {
+  const stamped = stampDate(text.value, today());
+  if (stamped === text.value) return;
+  const caret = text.selectionStart + (stamped.length - text.value.length);
+  replaceText(stamped, Math.max(0, caret));
+  baseline = text.value;
+  schedule();
+}
+
 async function save(): Promise<void> {
+  stampSaveDate();
   const blob = new Blob([text.value], { type: "text/plain;charset=utf-8" });
   const h = await writeFile(blob, fileName, { description: "Song Chart text", accept: { "text/plain": [".txt"] } }, saveHandle);
   if (!h) return;
@@ -187,6 +208,7 @@ const jsonName = () => fileName.replace(/(\.chart)?\.txt$/i, "") + ".json";
  * would be left out of the JSON.
  */
 async function saveJson(): Promise<void> {
+  stampSaveDate();
   const { chart, problems } = parseChartText(text.value);
   if (problems.length) {
     alert(`Fix the ${problems.length} problem(s) in the Problems list first: lines the editor can't read would be left out of the JSON.`);
@@ -715,6 +737,11 @@ $("files-input").addEventListener("change", (e) => {
 $("open").addEventListener("click", () => $("open-input").click());
 $("add").addEventListener("click", () => $("files-input").click());
 $("save").addEventListener("click", () => void save());
+try { const p = localStorage.getItem(PROFILE_KEY); if (p && [...profileSel.options].some((o) => o.value === p)) profileSel.value = p; } catch { /* storage unavailable */ }
+profileSel.addEventListener("change", () => {
+  try { localStorage.setItem(PROFILE_KEY, profileSel.value); } catch { /* storage unavailable */ }
+  render();
+});
 $("save-json").addEventListener("click", () => void saveJson());
 $("print").addEventListener("click", () => window.print());
 $("new").addEventListener("click", () => {

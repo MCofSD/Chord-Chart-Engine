@@ -17,7 +17,7 @@ We are building one application that replaces this workflow. Requirements:
 - Store charts as **structured data** and render PDF/screen output from it. Separate content from layout.
 - Later features: transposition, library and search (genre, mood, skill level, year), versions, contributor review workflow, performance view, and a web/tablet view that copies repeated sections in place instead of pointing back to them.
 - Chord timing relative to the lyric is shown through spacing: a chord can sit right on a syllable, or just before or after it (owner, 2026-11-08). The data model must keep this distinction.
-- Spacing conveys rhythm as accurately as possible, chords conform around the lyrics, charts aim for 2 pages, and they must stay readable at arm's length on Letter paper (owner, 2026-11-09). When a line doesn't fit: rhythm spacing flexes first, then the line narrows to 82%, font sizes never shrink, and finally it wraps at bar lines with an equal number of bars per row (never 3 + 1). A bar's second untagged chord is on beat 3; with more than two chords, only the beat-1 and beat-3 chords may go untagged. Details in NOTES.md.
+- Spacing conveys rhythm as accurately as possible, chords conform around the lyrics, charts aim for 2 pages, and they must stay readable at arm's length on Letter paper (owner, 2026-11-09). When a chart doesn't fit (owner, 2026-11-27, replacing "font sizes never shrink"): vertical spacing squeezes first, then the whole chart shrinks from 20 pt toward 16 pt (one size per chart), then a line narrows to 82%, and finally it wraps at bar lines with an equal number of bars per row (never 3 + 1). Rhythm spacing flexes within each line before it narrows. A bar's second untagged chord is on beat 3; with more than two chords, only the beat-1 and beat-3 chords may go untagged. Details in NOTES.md.
 
 The website is WordPress/Elementor with a membership plugin. Charts are member-gated. Decision pending: publish from this tool into WordPress, or replace parts of it. Default assumption: publish into WordPress (lower risk).
 
@@ -41,6 +41,8 @@ Status (2026-11-09, latest): item 2 done: cover pages (`src/cover/`: layout solv
 Status (2026-11-09, later): native notation phase 1 done: `notation` blocks (MusicXML drawn by alphaTab, symbols as Bravura outlines, chord names and the lyric line below on the real beats). Next: phase 2 MIDI in, phase 3 picture in, phase 4 importer (plan in NOTES.md). Waiting on one Cubase MusicXML + MIDI export from the owner to check what Cubase writes.
 
 Status (2026-11-09): rhythm spacing done (NOTES.md). Item 5 started at the owner's request: a PDF chart importer (`src/importers/pdf-chart/`, `npm run import-chart`). **All formatting rules live in `rules/chart-rules.json`**, read by both the renderer and the importer; a rule change must need no code change in either (owner). Put new rules there, not in code.
+
+Status (2026-11-27): the owner's decisions on the house style documents are in (NOTES.md, "Decisions"): Checklist sizes (20 pt, shrinking to 16 pt per chart), print and tablet page versions, Arial header, key only when transposed, end bars on Intro/Break, a 0.2 in tab grid, and a cover Legend listing only the marks used. Open items are in OPEN-QUESTIONS.md.
 
 Status (2026-11-09, latest): item 4 phase 1 done: chart text format (chords over lyrics; `src/text-format/`, spec in NOTES.md, symbols awaiting owner review) and a self-contained editor page with live preview and Print to PDF (`npm run editor` builds `song-editor.html`, gitignored). Watermark not specified yet.
 
@@ -247,7 +249,7 @@ All open items, including bugs and values to verify, are listed in **OPEN-QUESTI
 2. What does the divider between the first row and the rest on covers mean (primary vs alternate chords)?
 3. Overflow rule beyond 56 + 20 diagrams?
 4. Meaning of undocumented symbols in section 5.
-5. Should the printed date be last-saved or an explicit revision date?
+5. ~~Should the printed date be last-saved or an explicit revision date?~~ Answered 2026-11-27: last-saved.
 6. Publish into WordPress or replace its membership and library features?
 7. Do covers need alternate voicing sets per instrument (e.g. "for Acoustic")? How are they chosen?
 8. Is the "Original" label in the title block a version field (e.g. transposed versions)?

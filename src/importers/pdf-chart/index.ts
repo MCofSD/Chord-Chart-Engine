@@ -17,7 +17,7 @@ import { parseLyricRow, type ParsedLyric } from "./lyricline.js";
 import { circledOp, measureBars, splitAround } from "./snippet.js";
 import { beatTag, colorName, median, textOf } from "./style.js";
 
-const I = RULES.import, C = RULES.render.content;
+const I = RULES.import, C = { left: RULES.import.contentLeft, right: RULES.import.contentRight };
 
 export interface ReviewItem { where: string; message: string }
 export interface ImportResult {
@@ -349,7 +349,7 @@ function lineBeatWidth(line: LineBlock, groups: ParsedGroup[]): number {
     if (dt >= 1) slopes.push((pts[i]!.x - pts[i - 1]!.x) / dt);
   }
   const bw = median(slopes);
-  return bw >= 15 && bw <= 40 ? bw : RULES.render.spacing.beatWidth;
+  return bw >= 15 && bw <= 40 ? bw : I.legacyBeatWidth;
 }
 
 /**

@@ -606,3 +606,21 @@ export function deleteNote(srcIn: string, si: number, bi: number): EditResult {
   const r = writeChunks(head, chunks, expected, si);
   return "error" in r ? r : { text: r.text, from: r.from + k, to: r.from + k };
 }
+
+/**
+ * The last-saved date (owner, 2026-11-27: the printed date is the date the
+ * chart was last saved). Sets the header's "Date:" line to `iso`
+ * (YYYY-MM-DD), adding one at the end of the header if there is none.
+ * Returns the text unchanged when the date already matches.
+ */
+export function stampDate(src: string, iso: string): string {
+  const lines = src.split("\n");
+  let end = 0; // first line after the header
+  while (end < lines.length && /^[A-Za-z][A-Za-z ]*?\s*:/.test(lines[end]!) && !lines[end]!.startsWith("#")) end++;
+  const at = lines.slice(0, end).findIndex((l) => /^date\s*:/i.test(l));
+  if (at >= 0) {
+    if (lines[at]!.replace(/^date\s*:\s*/i, "").trim() === iso) return src;
+    lines[at] = `Date: ${iso}`;
+  } else lines.splice(end, 0, `Date: ${iso}`);
+  return lines.join("\n");
+}

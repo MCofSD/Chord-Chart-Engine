@@ -106,7 +106,9 @@ describe("renderCover", () => {
     expect(r.layout.diagrams).toHaveLength(5);
     expect(svg.match(/aria-label="[^"]+ chord diagram"/g)).toHaveLength(5);
     expect(svg).toMatch(/>LEGEND:</);
-    expect(svg).toMatch(/>riff\/pattern</); // Legend words are placed one by one (justified lines)
+    // Owner (2026-11-27): only the marks the chart uses; this chart uses none, so only the "*" footnote prints.
+    expect(svg).toMatch(/>changes</); // Legend words are placed one by one (justified lines)
+    expect(svg).not.toMatch(/>riff\/pattern</);
     expect(r.warnings.join()).not.toMatch(/registry|Legend entry/);
     expect(r.warnings.join()).toMatch(/Bbm7\/C: no voicing/);
   });
